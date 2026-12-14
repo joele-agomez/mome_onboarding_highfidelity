@@ -3,41 +3,43 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MOME Student Hub — Lo-Fi Prototype (v1.6)</title>
+<title>MOME Student Hub — High-Fidelity Prototype (Acid Glass v2.7.7)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
+  /* Core design tokens for the Acid Glass visual system */
   :root {
-    --bg-desktop: #161616;
-    --bg-panel: #202020;
-    --bg-phone: #111111;
-    --bg-surface: #222222;
-    --bg-card: #2c2c2c;
-    --bg-card-hover: #363636;
-    --bg-pinned: #e4e4e4;
-    --text-pinned: #111111;
-    --border-color: #3d3d3d;
-    --border-light: #666666;
-    --text-primary: #f2f2f2;
-    --text-secondary: #a8a8a8;
-    --text-muted: #777777;
-    --accent-gray: #d4d4d4;
-    --accent-dark: #181818;
-    --radius-sm: 8px;
-    --radius-md: 14px;
-    --radius-lg: 20px;
+    --acid: #ECF100;
+    --acid-dim: rgba(236, 241, 0, 0.12);
+    --acid-border: rgba(236, 241, 0, 0.36);
+    --bg-desktop: #060608;
+    --bg-panel: rgba(20, 20, 24, 0.84);
+    --bg-phone: #050507;
+    --glass-surface: rgba(255, 255, 255, 0.06);
+    --glass-surface-hover: rgba(255, 255, 255, 0.11);
+    --glass-border: rgba(255, 255, 255, 0.12);
+    --glass-border-strong: rgba(255, 255, 255, 0.22);
+    --text-primary: #F7F7F5;
+    --text-secondary: #A2A2AA;
+    --text-muted: #6C6C74;
+    --radius-sm: 12px;
+    --radius-md: 18px;
+    --radius-lg: 24px;
     --radius-pill: 999px;
-    --transition: all 0.22s cubic-bezier(0.25, 0.8, 0.25, 1);
+    --transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
 
   body {
-    background-color: var(--bg-desktop);
+    background: var(--bg-desktop);
     color: var(--text-primary);
     display: flex;
     flex-direction: column;
@@ -50,7 +52,7 @@
     gap: 10px;
   }
 
-  /* Top Prototype Helper Bar */
+  /* Top Prototype & Review Control Bar */
   .proto-toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -58,18 +60,21 @@
     justify-content: center;
     gap: 10px;
     background: var(--bg-panel);
-    padding: 6px 12px;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    padding: 6px 14px;
     border-radius: var(--radius-pill);
-    border: 1px solid var(--border-color);
+    border: 1px solid var(--glass-border);
     font-size: 12px;
     color: var(--text-secondary);
     flex-shrink: 0;
+    z-index: 30;
   }
 
   .proto-btn {
-    background: #2a2a2a;
-    border: 1px solid #4e4e4e;
-    color: #e0e0e0;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: var(--text-primary);
     padding: 5px 12px;
     border-radius: var(--radius-pill);
     cursor: pointer;
@@ -82,28 +87,41 @@
   }
 
   .proto-btn:hover {
-    background: #3a3a3a;
-    color: #fff;
+    background: rgba(255, 255, 255, 0.13);
+    border-color: rgba(255, 255, 255, 0.25);
   }
 
-  /* Main Centered Phone Stage */
-  .workspace {
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
+  .proto-btn.annotate-toggle.active {
+    background: var(--acid);
+    color: #050507;
+    border-color: var(--acid);
+    font-weight: 800;
+    box-shadow: 0 3px 12px rgba(236, 241, 0, 0.18);
+  }
+
+  .proto-badge {
+    background: var(--acid-dim);
+    border: 1px solid var(--acid-border);
+    color: var(--acid);
+    font-family: 'JetBrains Mono', monospace;
+    padding: 3px 9px;
+    border-radius: var(--radius-pill);
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
   }
 
   /* Phone Chassis */
   .phone-column {
+    flex: 1;
+    min-height: 0;
     height: 100%;
     max-height: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    width: 100%;
   }
 
   .phone-frame {
@@ -112,34 +130,23 @@
     aspect-ratio: 390 / 844;
     width: auto;
     max-width: min(390px, calc(100vw - 24px));
-    background-color: var(--bg-phone);
-    border-radius: clamp(32px, 5.5vh, 48px);
-    border: clamp(6px, 1.1vh, 10px) solid #2e2e2e;
-    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65), inset 0 0 0 2px #1a1a1a;
+    background: var(--bg-phone);
+    border-radius: clamp(34px, 5.5vh, 48px);
+    border: clamp(6px, 1.1vh, 10px) solid #202026;
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.85), inset 0 0 0 1.5px rgba(255, 255, 255, 0.1);
     position: relative;
     overflow: hidden;
     display: flex;
     flex-direction: column;
   }
 
-  @media (max-width: 480px) {
-    body {
-      padding: 8px;
-      gap: 8px;
-    }
-    .phone-frame {
-      width: 100%;
-      max-width: 100%;
-      height: 100%;
-      aspect-ratio: auto;
-      border-radius: 32px;
-      border-width: 6px;
-    }
-  }
-
-  /* Status Bar with Flat Signal & Battery SVG Icons */
+  /* Seamless Feathered Status Bar */
   .status-bar {
-    height: 44px;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 48px;
     padding: 12px 24px 0;
     display: flex;
     justify-content: space-between;
@@ -147,9 +154,16 @@
     font-size: 12px;
     font-weight: 600;
     color: var(--text-primary);
-    z-index: 50;
-    background: var(--bg-phone);
-    flex-shrink: 0;
+    z-index: 45;
+    background: linear-gradient(
+      180deg,
+      rgba(5, 5, 7, 0.96) 0%,
+      rgba(5, 5, 7, 0.72) 68%,
+      rgba(5, 5, 7, 0) 100%
+    );
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    pointer-events: none;
   }
 
   .status-icons {
@@ -161,9 +175,9 @@
   .dynamic-island {
     width: 110px;
     height: 26px;
-    background: #000;
+    background: #000000;
     border-radius: 20px;
-    border: 1px solid #222;
+    border: 1px solid rgba(255, 255, 255, 0.1);
   }
 
   /* Screens Container */
@@ -173,6 +187,7 @@
     overflow: hidden;
     display: flex;
     flex-direction: column;
+    background: var(--bg-phone);
   }
 
   .screen {
@@ -183,6 +198,8 @@
     background: var(--bg-phone);
     overflow-y: auto;
     overflow-x: hidden;
+    overscroll-behavior-y: none;
+    padding-top: 48px;
     padding-bottom: 105px;
     animation: fadeSlideIn 0.25s ease forwards;
   }
@@ -195,29 +212,37 @@
     padding-bottom: 28px;
   }
 
+  /* Subtle Yellow Lighting ONLY on Onboarding 3 (Activate Semester) */
+  #screen-onb-3 {
+    background:
+      radial-gradient(circle at 84% 12%, rgba(236, 241, 0, 0.16) 0%, rgba(236, 241, 0, 0) 46%),
+      #050507;
+  }
+
   @keyframes fadeSlideIn {
     from { opacity: 0; transform: translateY(6px); }
     to { opacity: 1; transform: translateY(0); }
   }
 
-  .screen::-webkit-scrollbar { width: 5px; }
+  .screen::-webkit-scrollbar { width: 4px; }
   .screen::-webkit-scrollbar-track { background: transparent; }
-  .screen::-webkit-scrollbar-thumb { background: #3c3c3c; border-radius: 4px; }
+  .screen::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); border-radius: 4px; }
 
-  /* Wireframe Logo Placeholder (No dotted border) */
-  .logo-placeholder {
-    width: 190px;
-    height: 82px;
-    border: none;
-    background: var(--bg-surface);
-    border-radius: var(--radius-md);
+  /* MOME Geometric Brand Mark */
+  .mome-brand-block {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    font-size: 12px;
+    gap: 14px;
+  }
+
+  .mome-wordmark {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
     font-weight: 700;
-    letter-spacing: 1.2px;
+    letter-spacing: 3.5px;
     color: var(--text-secondary);
+    text-transform: uppercase;
   }
 
   /* Onboarding Flow Screens */
@@ -226,7 +251,7 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: 24px 24px 28px;
+    padding: 16px 24px 28px;
   }
 
   .onb-center {
@@ -239,44 +264,76 @@
     gap: 18px;
   }
 
-  .wire-box {
-    background: var(--bg-surface);
-    border: none;
+  .glass-box {
+    background: rgba(255, 255, 255, 0.065);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--glass-border);
     border-radius: var(--radius-md);
-    padding: 16px;
+    padding: 18px;
     width: 100%;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    transition: var(--transition);
+  }
+
+  .notif-action-card {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+  }
+
+  .notif-action-card:hover {
+    background: rgba(255, 255, 255, 0.11);
+    border-color: var(--acid-border);
+    transform: translateY(-1px);
+  }
+
+  .notif-chevron {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--acid);
+    flex-shrink: 0;
   }
 
   .btn-primary {
     width: 100%;
-    padding: 14px 18px;
-    background: var(--accent-gray);
-    color: var(--accent-dark);
-    border: none;
+    padding: 15px 18px;
+    background: var(--acid);
+    color: #050507;
+    border: 1px solid rgba(255, 255, 255, 0.45);
     border-radius: var(--radius-md);
-    font-size: 13.5px;
-    font-weight: 700;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: -0.1px;
     cursor: pointer;
     transition: var(--transition);
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
+    box-shadow: 0 6px 18px rgba(236, 241, 0, 0.16);
   }
 
   .btn-primary:hover {
-    background: #ffffff;
+    background: #F4F933;
     transform: translateY(-1px);
+    box-shadow: 0 8px 22px rgba(236, 241, 0, 0.24);
   }
 
   .btn-secondary {
     width: 100%;
-    padding: 13px 18px;
-    background: var(--bg-surface);
+    padding: 14px 18px;
+    background: rgba(255, 255, 255, 0.07);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     color: var(--text-primary);
-    border: 1px solid var(--border-light);
+    border: 1px solid var(--glass-border-strong);
     border-radius: var(--radius-md);
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 600;
     cursor: pointer;
     transition: var(--transition);
@@ -286,7 +343,8 @@
   }
 
   .btn-secondary:hover {
-    background: var(--bg-card-hover);
+    background: rgba(255, 255, 255, 0.13);
+    border-color: rgba(255, 255, 255, 0.35);
   }
 
   .btn-small {
@@ -297,36 +355,89 @@
     border-radius: var(--radius-pill);
   }
 
-  /* Open Semester Activation Layout (No Dotted Frame, Vertical Breathing Room) */
+  /* Onboarding 2: Sign In + Taller Sliding iOS Keyboard */
+  .login-field-box {
+    background: rgba(5, 5, 7, 0.72);
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: var(--text-primary);
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: border-color 0.2s ease;
+  }
+
+  .login-field-box.focused {
+    border-color: var(--acid);
+  }
+
+  .onb-keyboard-drawer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 298px;
+    z-index: 25;
+    transform: translateY(100%);
+    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .onb-keyboard-drawer.open {
+    transform: translateY(0);
+  }
+
+  .onb-keyboard-drawer .sim-keyboard {
+    height: 100%;
+    padding: 14px 6px 26px;
+    gap: 10px;
+    justify-content: space-between;
+  }
+
+  .onb-keyboard-drawer .kb-key {
+    height: 46px;
+    font-size: 15.5px;
+  }
+
+  .onb-keyboard-drawer .kb-bottom-utility {
+    padding: 4px 18px 2px;
+  }
+
+  /* Open Semester Activation Layout */
   .semester-open-block {
     width: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
-    gap: 24px;
+    gap: 22px;
     padding: 12px 6px;
   }
 
   .semester-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
     font-size: 11px;
     font-weight: 700;
-    letter-spacing: 1.2px;
+    letter-spacing: 1.4px;
     text-transform: uppercase;
-    color: var(--text-secondary);
+    color: var(--acid);
   }
 
   .semester-program-pill {
-    background: var(--bg-surface);
-    border: none;
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: var(--radius-pill);
-    padding: 8px 16px;
+    padding: 8px 18px;
     font-size: 12px;
     font-weight: 600;
     color: var(--text-primary);
   }
 
-  /* Realistic Vertical ID Card & V-Shaped Lanyard (Expanded Screen Utilization) */
+  /* Vertical University ID Card & Clean Two-String Lanyard */
   .lanyard-unit {
     display: flex;
     flex-direction: column;
@@ -336,32 +447,43 @@
 
   .lanyard-v-wrap {
     width: 100%;
-    height: 112px;
+    height: 108px;
     display: flex;
     justify-content: center;
     align-items: flex-end;
-    margin-bottom: -6px;
-    z-index: 2;
+    margin-bottom: -14px;
+    z-index: 3;
     pointer-events: none;
   }
 
+  /* Inactive Gray Card (Onboarding 4) */
   .vertical-id-card {
     width: 262px;
     height: min(416px, 46vh);
-    background: #e2e2e2;
-    color: #111111;
-    border-radius: 24px;
+    background: linear-gradient(155deg, rgba(138, 140, 148, 0.32) 0%, rgba(92, 94, 102, 0.24) 100%);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    color: var(--text-primary);
+    border-radius: 26px;
     padding: 20px 22px 24px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
     text-align: center;
-    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+    box-shadow: 0 22px 46px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.22);
     cursor: pointer;
     transition: var(--transition);
-    border: 2px solid #ffffff;
+    border: 1.5px solid rgba(255, 255, 255, 0.24);
     position: relative;
+  }
+
+  /* Active Solid White Card (Onboarding 5 & Tab 4) */
+  .vertical-id-card.active-white-card {
+    background: #FFFFFF;
+    color: #050507;
+    border: 1.5px solid #FFFFFF;
+    box-shadow: 0 22px 46px rgba(0, 0, 0, 0.75);
   }
 
   .vertical-id-card.id-tab-card {
@@ -371,66 +493,150 @@
 
   .vertical-id-card.nfc-active {
     transform: scale(1.02);
-    box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.35), 0 18px 40px rgba(0, 0, 0, 0.75);
+    box-shadow: 0 0 0 3px var(--acid), 0 18px 36px rgba(236, 241, 0, 0.18);
   }
 
   .id-punch-slot {
     width: 48px;
     height: 7px;
-    background: #1a1a1a;
+    background: #08080A;
+    border: 1px solid rgba(255, 255, 255, 0.2);
     border-radius: 999px;
   }
 
-  .id-card-logo-box {
-    width: 152px;
-    height: 44px;
-    border: none;
-    background: #cfcfcf;
-    border-radius: 10px;
+  .active-white-card .id-punch-slot {
+    background: #141418;
+    border-color: rgba(0, 0, 0, 0.2);
+  }
+
+  .id-card-logo-clean {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 10.5px;
-    font-weight: 800;
-    letter-spacing: 0.9px;
-    color: #333;
+    padding: 4px 0;
   }
 
   .id-holder-details {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
   }
 
   .nfc-badge {
-    font-size: 10px;
-    font-weight: 700;
-    padding: 6px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 800;
+    padding: 7px 14px;
     border-radius: var(--radius-pill);
-    background: #111;
-    color: #fff;
-    letter-spacing: 0.5px;
+    background: #050507;
+    color: var(--acid);
+    letter-spacing: 0.6px;
   }
 
-  /* Top App Bar */
+  /* Apple Wallet Slide-In Animation Overlay */
+  .wallet-anim-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(5, 5, 7, 0.88);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    z-index: 70;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 28px;
+    gap: 20px;
+  }
+
+  .wallet-anim-overlay.show {
+    display: flex;
+    animation: fadeIn 0.25s ease forwards;
+  }
+
+  .apple-wallet-pass {
+    width: 272px;
+    background: #FFFFFF;
+    color: #050507;
+    border-radius: 22px;
+    padding: 20px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    transform: translateY(140px) scale(0.92);
+    opacity: 0;
+    animation: walletPassSlideIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  @keyframes walletPassSlideIn {
+    to {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+  }
+
+  .wallet-check-ring {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--acid);
+    color: #050507;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 900;
+    box-shadow: 0 6px 18px rgba(236, 241, 0, 0.22);
+    transform: scale(0.5);
+    opacity: 0;
+    animation: walletPopCheck 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.55s forwards;
+  }
+
+  @keyframes walletPopCheck {
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  /* Top App Bar with Soft Feathered Blur Edge */
   .top-header {
-    padding: 12px 20px 8px;
+    padding: 8px 20px 14px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     position: sticky;
     top: 0;
-    background: rgba(17, 17, 17, 0.92);
-    backdrop-filter: blur(8px);
+    background: linear-gradient(
+      180deg,
+      rgba(5, 5, 7, 0.94) 0%,
+      rgba(5, 5, 7, 0.78) 68%,
+      rgba(5, 5, 7, 0) 100%
+    );
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
     z-index: 20;
     flex-shrink: 0;
   }
 
+  .top-header::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -14px;
+    height: 14px;
+    background: linear-gradient(180deg, rgba(5, 5, 7, 0.42) 0%, rgba(5, 5, 7, 0) 100%);
+    pointer-events: none;
+  }
+
   .top-header h1 {
+    font-family: 'Space Grotesk', sans-serif;
     font-size: 25px;
     font-weight: 700;
-    letter-spacing: -0.5px;
+    letter-spacing: -0.6px;
   }
 
   .header-actions {
@@ -442,8 +648,10 @@
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    background: var(--bg-surface);
-    border: 1px solid var(--border-color);
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     color: var(--text-primary);
     display: flex;
     align-items: center;
@@ -454,24 +662,28 @@
     flex-shrink: 0;
   }
 
-  .icon-btn:hover { background: var(--bg-card-hover); }
+  .icon-btn:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.28);
+  }
 
   .icon-btn .dot {
     position: absolute;
     top: 7px;
     right: 8px;
-    width: 6px;
-    height: 6px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
-    background: #e5e5e5;
+    background: var(--acid);
+    box-shadow: 0 0 6px rgba(236, 241, 0, 0.5);
   }
 
-  /* Filter Pills + Calendar View Icon Row */
+  /* Filter Pills + Calendar View Icon Row with Soft Right-Edge Fade */
   .filter-bar-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 8px 20px 14px;
+    padding: 6px 20px 14px;
     gap: 8px;
     flex-shrink: 0;
   }
@@ -480,14 +692,18 @@
     display: flex;
     gap: 6px;
     overflow-x: auto;
+    padding-right: 16px;
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 84%, transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0%, #000 84%, transparent 100%);
   }
   .filter-pills-group::-webkit-scrollbar { display: none; }
 
   .pill {
     padding: 6px 13px;
     border-radius: var(--radius-pill);
-    border: 1px solid var(--border-color);
-    background: var(--bg-surface);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(12px);
     color: var(--text-secondary);
     font-size: 12px;
     font-weight: 600;
@@ -496,18 +712,26 @@
     transition: var(--transition);
   }
 
+  .pill:hover {
+    color: var(--text-primary);
+    border-color: rgba(255, 255, 255, 0.25);
+  }
+
   .pill.active {
-    background: var(--accent-gray);
-    color: var(--accent-dark);
-    border-color: var(--accent-gray);
+    background: var(--acid);
+    color: #050507;
+    border-color: var(--acid);
+    font-weight: 700;
+    box-shadow: 0 3px 10px rgba(236, 241, 0, 0.15);
   }
 
   .cal-toggle-inline {
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
-    background: var(--bg-surface);
-    border: 1px solid var(--border-color);
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     color: var(--text-primary);
     display: flex;
     align-items: center;
@@ -518,33 +742,36 @@
   }
 
   .cal-toggle-inline.active {
-    background: var(--accent-gray);
-    color: var(--accent-dark);
-    border-color: var(--accent-gray);
+    background: var(--acid);
+    color: #050507;
+    border-color: var(--acid);
+    box-shadow: 0 3px 10px rgba(236, 241, 0, 0.16);
   }
 
-  /* Pinned Onboarding Card with 3 Checklist Rows */
+  /* Pinned Onboarding Highlight Card (Subtle Glow) */
   .pinned-wrapper { padding: 0 20px 18px; flex-shrink: 0; }
 
   .pinned-card {
     display: flex;
-    background: var(--bg-pinned);
-    color: var(--text-pinned);
-    border-radius: var(--radius-md);
+    background: linear-gradient(145deg, #ECF100 0%, #DEE300 100%);
+    color: #050507;
+    border-radius: 20px;
     overflow: hidden;
-    border: 1px solid #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    box-shadow: 0 8px 20px rgba(236, 241, 0, 0.1);
   }
 
   .pinned-spine {
-    background: #bdbdbd;
+    background: rgba(5, 5, 7, 0.11);
     writing-mode: vertical-rl;
     transform: rotate(180deg);
-    padding: 12px 6px;
+    padding: 12px 7px;
+    font-family: 'JetBrains Mono', monospace;
     font-size: 10px;
     font-weight: 800;
-    letter-spacing: 1.5px;
+    letter-spacing: 1.6px;
     text-align: center;
-    border-left: 1px solid #999;
+    border-left: 1px solid rgba(5, 5, 7, 0.12);
     text-transform: uppercase;
   }
 
@@ -553,22 +780,22 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 7px;
   }
 
   .pinned-task-row {
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 6px 8px;
-    background: rgba(0, 0, 0, 0.06);
-    border-radius: 8px;
+    padding: 7px 9px;
+    background: rgba(5, 5, 7, 0.08);
+    border-radius: 11px;
     cursor: pointer;
     transition: var(--transition);
   }
 
   .pinned-task-row:hover {
-    background: rgba(0, 0, 0, 0.12);
+    background: rgba(5, 5, 7, 0.14);
   }
 
   .pinned-task-row.done .pinned-task-name {
@@ -579,8 +806,8 @@
   .pinned-cb {
     width: 16px;
     height: 16px;
-    border-radius: 4px;
-    border: 1.5px solid #222;
+    border-radius: 5px;
+    border: 1.5px solid #050507;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -592,17 +819,18 @@
   }
 
   .pinned-task-row.done .pinned-cb {
-    background: #111;
-    color: #fff;
+    background: #050507;
+    color: var(--acid);
   }
 
   .pinned-due {
-    font-size: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
     font-weight: 800;
-    background: #cccccc;
-    color: #111;
+    background: #050507;
+    color: var(--acid);
     padding: 2px 6px;
-    border-radius: 4px;
+    border-radius: 5px;
     white-space: nowrap;
     flex-shrink: 0;
   }
@@ -610,7 +838,7 @@
   .pinned-task-name {
     font-size: 12px;
     font-weight: 700;
-    color: #111;
+    color: #050507;
     line-height: 1.25;
   }
 
@@ -644,29 +872,32 @@
 
   .week-vertical-spine {
     width: 28px;
-    background: var(--bg-surface);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
     writing-mode: vertical-rl;
     transform: rotate(180deg);
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 8px 4px;
-    font-size: 10.5px;
-    font-weight: 800;
-    letter-spacing: 1.1px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
     text-transform: uppercase;
-    color: var(--text-secondary);
+    color: #C4C4CC;
     flex-shrink: 0;
     text-align: center;
     user-select: none;
   }
 
   .week-vertical-spine.milestone-spine {
-    background: #2f2f2f;
-    border-color: var(--border-light);
-    color: var(--text-primary);
+    background: var(--acid-dim);
+    border-color: var(--acid-border);
+    color: var(--acid);
   }
 
   .feed-list {
@@ -676,11 +907,13 @@
     gap: 8px;
   }
 
-  /* Simplified Daily Task Card: ONLY Task Title + Checkbox */
+  /* Frosted Glass Task Card */
   .task-item-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-sm);
+    background: var(--glass-surface);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
     padding: 13px 14px;
     display: flex;
     justify-content: space-between;
@@ -690,20 +923,23 @@
     transition: var(--transition);
   }
 
-  .task-item-card:hover { background: var(--bg-card-hover); border-color: var(--border-light); }
-  .task-item-card.completed { opacity: 0.5; }
+  .task-item-card:hover {
+    background: var(--glass-surface-hover);
+    border-color: rgba(236, 241, 0, 0.35);
+  }
+  .task-item-card.completed { opacity: 0.45; }
   .task-item-card.completed .item-title { text-decoration: line-through; }
 
   .item-title { font-size: 13.5px; font-weight: 600; color: var(--text-primary); }
   .item-sub { font-size: 11px; color: var(--text-secondary); }
-  .item-tag { font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-secondary); font-weight: 700; }
+  .item-tag { font-family: 'JetBrains Mono', monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--acid); font-weight: 700; }
   .item-info { display: flex; flex-direction: column; gap: 3px; }
 
   .check-circle {
     width: 22px;
     height: 22px;
     border-radius: 50%;
-    border: 1.5px solid var(--border-light);
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -714,24 +950,56 @@
   }
 
   .task-item-card.completed .check-circle {
-    background: var(--accent-gray);
-    border-color: var(--accent-gray);
-    color: var(--accent-dark);
+    background: var(--acid);
+    border-color: var(--acid);
+    color: #050507;
+    font-weight: 900;
   }
 
-  /* Calendar Grid View */
+  /* Full Multi-Month Scrollable Calendar Grid View */
   .calendar-grid-box {
     margin: 0 20px 16px;
-    background: var(--bg-surface);
-    border: 1px solid var(--border-color);
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border);
     border-radius: var(--radius-md);
-    padding: 14px;
+    padding: 12px 14px;
     flex-shrink: 0;
+    max-height: 268px;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
   }
 
-  .cal-month-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 13px; font-weight: 700; }
-  .cal-days-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; font-size: 11px; }
-  .cal-day-header { color: var(--text-muted); font-weight: 600; padding-bottom: 4px; }
+  .calendar-grid-box::-webkit-scrollbar { width: 4px; }
+  .calendar-grid-box::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.22); border-radius: 4px; }
+
+  .cal-month-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .cal-month-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13.5px;
+    font-weight: 700;
+    position: sticky;
+    top: -12px;
+    background: rgba(16, 16, 20, 0.92);
+    backdrop-filter: blur(12px);
+    padding: 6px 2px;
+    z-index: 2;
+  }
+
+  .cal-days-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; font-size: 11px; }
+  .cal-day-header { color: var(--text-muted); font-weight: 600; padding-bottom: 2px; }
   .cal-cell {
     aspect-ratio: 1;
     display: flex;
@@ -739,20 +1007,31 @@
     align-items: center;
     justify-content: center;
     border-radius: 8px;
-    background: var(--bg-card);
+    background: rgba(255, 255, 255, 0.05);
     color: var(--text-secondary);
     cursor: pointer;
     position: relative;
+    transition: var(--transition);
   }
-  .cal-cell.active-day { background: var(--accent-gray); color: var(--accent-dark); font-weight: 800; }
-  .cal-cell.has-dot::after { content: ""; width: 4px; height: 4px; border-radius: 50%; background: currentColor; position: absolute; bottom: 4px; }
+  .cal-cell:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--text-primary);
+  }
+  .cal-cell.other-month {
+    opacity: 0.35;
+  }
+  .cal-cell.active-day { background: var(--acid); color: #050507; font-weight: 800; opacity: 1; }
+  .cal-cell.has-dot::after { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--acid); position: absolute; bottom: 4px; }
+  .cal-cell.active-day.has-dot::after { background: #050507; }
 
-  /* Book & Browse Screen (Flat icons without dashed borders) */
+  /* Book & Browse Screen */
   .service-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 8px 20px 20px; }
   .service-tile {
-    background: var(--bg-card);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-sm);
+    background: var(--glass-surface);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
     padding: 14px 8px;
     display: flex;
     flex-direction: column;
@@ -762,20 +1041,26 @@
     gap: 8px;
     cursor: pointer;
     transition: var(--transition);
-    min-height: 82px;
+    min-height: 84px;
   }
-  .service-tile:hover { background: var(--bg-card-hover); border-color: var(--border-light); transform: translateY(-2px); }
+  .service-tile:hover {
+    background: var(--glass-surface-hover);
+    border-color: var(--acid-border);
+    transform: translateY(-2px);
+  }
   .tile-icon-flat {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--text-primary);
+    color: var(--acid);
   }
   .tile-label { font-size: 11px; font-weight: 600; color: var(--text-primary); line-height: 1.2; }
 
   .event-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border-color);
+    background: var(--glass-surface);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--glass-border);
     border-radius: var(--radius-md);
     padding: 14px;
     display: flex;
@@ -785,11 +1070,11 @@
   }
 
   .add-cal-btn {
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
-    background: var(--bg-surface);
-    border: 1px solid var(--border-light);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.22);
     color: var(--text-primary);
     font-size: 18px;
     line-height: 1;
@@ -800,7 +1085,8 @@
     flex-shrink: 0;
     transition: var(--transition);
   }
-  .add-cal-btn.added { background: var(--accent-gray); color: var(--accent-dark); border-color: var(--accent-gray); font-size: 13px; }
+  .add-cal-btn:hover { border-color: var(--acid); color: var(--acid); }
+  .add-cal-btn.added { background: var(--acid); color: #050507; border-color: var(--acid); font-size: 13px; font-weight: 900; }
 
   /* Help Desk Screen */
   .help-hero-section {
@@ -811,8 +1097,10 @@
   }
 
   .chat-banner {
-    background: var(--bg-card);
-    border: 1px solid var(--border-light);
+    background: linear-gradient(145deg, rgba(236, 241, 0, 0.14) 0%, rgba(255, 255, 255, 0.06) 100%);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--acid-border);
     border-radius: var(--radius-md);
     padding: 16px 18px;
     display: flex;
@@ -821,10 +1109,13 @@
     cursor: pointer;
     transition: var(--transition);
   }
-  .chat-banner:hover { background: var(--bg-card-hover); }
+  .chat-banner:hover {
+    background: linear-gradient(145deg, rgba(236, 241, 0, 0.22) 0%, rgba(255, 255, 255, 0.09) 100%);
+  }
 
   .section-label {
     padding: 4px 20px 10px;
+    font-family: 'Space Grotesk', sans-serif;
     font-size: 15px;
     font-weight: 700;
     color: var(--text-primary);
@@ -834,9 +1125,11 @@
   }
 
   .dir-row {
-    background: var(--bg-card);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-sm);
+    background: var(--glass-surface);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
     padding: 12px 14px;
     display: flex;
     justify-content: space-between;
@@ -846,22 +1139,25 @@
   .dir-actions { display: flex; gap: 6px; }
   .mini-chip {
     padding: 5px 10px;
-    border-radius: 6px;
-    background: var(--bg-surface);
-    border: 1px solid var(--border-light);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
     color: var(--text-primary);
     font-size: 11px;
     font-weight: 600;
     cursor: pointer;
+    transition: var(--transition);
   }
-  .mini-chip:hover { background: var(--accent-gray); color: var(--accent-dark); }
+  .mini-chip:hover { background: var(--acid); color: #050507; border-color: var(--acid); }
 
   /* Settings List */
   .settings-list { padding: 0 20px; display: flex; flex-direction: column; gap: 8px; }
   .setting-row {
-    background: var(--bg-card);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-sm);
+    background: var(--glass-surface);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
     padding: 14px 16px;
     display: flex;
     justify-content: space-between;
@@ -869,10 +1165,14 @@
     font-size: 13.5px;
     font-weight: 600;
     cursor: pointer;
+    transition: var(--transition);
   }
-  .setting-row:hover { background: var(--bg-card-hover); }
+  .setting-row:hover {
+    background: var(--glass-surface-hover);
+    border-color: rgba(255, 255, 255, 0.24);
+  }
 
-  /* Bottom Navigation Bar (Text-only pills + Centered + FAB) */
+  /* Bottom Navigation Bar (Equal-Width Buttons + Stacked Flat Icons + Subtle Acid + FAB) */
   .bottom-nav-wrapper {
     position: absolute;
     bottom: 20px;
@@ -887,58 +1187,84 @@
 
   .nav-pill {
     flex: 1;
-    height: 52px;
-    background: rgba(34, 34, 34, 0.94);
-    backdrop-filter: blur(12px);
-    border: 1px solid var(--border-light);
+    height: 60px;
+    background: rgba(20, 20, 25, 0.82);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
     border-radius: var(--radius-pill);
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     align-items: center;
-    justify-content: space-around;
-    padding: 0 6px;
+    padding: 4px;
+    gap: 2px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
   }
 
   .nav-item {
-    display: flex;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    display: inline-flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
+    gap: 3px;
     background: transparent;
     border: none;
     color: var(--text-secondary);
     cursor: pointer;
-    padding: 9px 11px;
+    padding: 4px 2px;
     border-radius: var(--radius-pill);
     transition: var(--transition);
-    font-size: 11.5px;
+    font-size: 9.5px;
     font-weight: 700;
+    letter-spacing: -0.1px;
+    line-height: 1.1;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
-  .nav-item.active { background: var(--accent-gray); color: var(--accent-dark); }
+  .nav-item svg {
+    flex-shrink: 0;
+  }
+  .nav-item:hover { color: #fff; }
+  .nav-item.active {
+    background: rgba(255, 255, 255, 0.16);
+    color: #FFFFFF;
+  }
+  .nav-item.active svg {
+    color: var(--acid);
+  }
 
   .fab-add {
     width: 52px;
     height: 52px;
     border-radius: 50%;
-    background: var(--accent-gray);
-    color: var(--accent-dark);
-    border: none;
+    background: var(--acid);
+    color: #050507;
+    border: 1px solid rgba(255, 255, 255, 0.5);
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 6px 18px rgba(236, 241, 0, 0.22);
     flex-shrink: 0;
     transition: var(--transition);
     padding: 0;
   }
-  .fab-add:hover { background: #ffffff; transform: scale(1.05); }
+  .fab-add:hover {
+    background: #F4F933;
+    transform: scale(1.05);
+  }
 
   /* Modal / Bottom Sheet inside Phone */
   .modal-backdrop {
     position: absolute;
     inset: 0;
     background: rgba(0, 0, 0, 0.72);
-    backdrop-filter: blur(3px);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
     display: none;
     flex-direction: column;
     justify-content: flex-end;
@@ -949,10 +1275,13 @@
   @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
   .bottom-sheet {
-    background: #e8e8e8;
-    color: #111111;
-    border-top-left-radius: 24px;
-    border-top-right-radius: 24px;
+    background: rgba(22, 22, 27, 0.92);
+    backdrop-filter: blur(26px);
+    -webkit-backdrop-filter: blur(26px);
+    color: var(--text-primary);
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+    border-top-left-radius: 26px;
+    border-top-right-radius: 26px;
     padding: 18px 22px 26px;
     max-height: 90%;
     overflow-y: auto;
@@ -961,36 +1290,141 @@
     gap: 14px;
     animation: slideUp 0.25s cubic-bezier(0.2, 0.9, 0.3, 1);
   }
-  .bottom-sheet.dark-sheet { background: #1e1e1e; color: #f2f2f2; border-top: 1px solid #444; }
+  .bottom-sheet.acid-sheet {
+    background: linear-gradient(160deg, #ECF100 0%, #DCE200 100%);
+    color: #050507;
+    border-top: 1px solid rgba(255, 255, 255, 0.7);
+  }
   .bottom-sheet.tall-task-sheet {
     padding: 0;
     max-height: 92%;
     overflow: hidden;
+    background: rgba(22, 22, 27, 0.95);
+    color: var(--text-primary);
   }
   @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
 
-  .sheet-handle { width: 40px; height: 4px; background: #999; border-radius: 4px; align-self: center; margin-bottom: 4px; }
-  .task-detail-header { display: flex; justify-content: space-between; align-items: flex-start; }
-  .task-detail-date { font-size: 13px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; color: #444; }
-  .task-detail-title { font-size: 22px; font-weight: 900; line-height: 1.2; margin-top: 2px; }
+  .sheet-handle { width: 40px; height: 4px; background: rgba(255, 255, 255, 0.28); border-radius: 4px; align-self: center; margin-bottom: 4px; }
+  .acid-sheet .sheet-handle { background: rgba(5, 5, 7, 0.28); }
+  .task-detail-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .task-detail-date { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; opacity: 0.75; }
+  .task-detail-title { font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 800; line-height: 1.2; margin-top: 2px; }
+
+  .round-close-btn {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    min-height: 30px;
+    border-radius: 50%;
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: var(--transition);
+  }
+  .round-close-btn:hover { transform: scale(1.06); }
 
   .location-cta-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: #d2d2d2;
+    background: rgba(5, 5, 7, 0.1);
     padding: 8px 10px 8px 14px;
     border-radius: var(--radius-pill);
     gap: 8px;
   }
-  .location-text { font-size: 12px; font-weight: 700; color: #222; }
-  .cta-pill-btn { background: #111111; color: #ffffff; border: none; padding: 7px 14px; border-radius: var(--radius-pill); font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; }
-  .cta-pill-btn:hover { background: #333; }
+  .location-text { font-size: 12px; font-weight: 700; }
+  .cta-pill-btn { background: #050507; color: var(--acid); border: none; padding: 7px 14px; border-radius: var(--radius-pill); font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .cta-pill-btn:hover { opacity: 0.9; }
 
-  .prereq-box { background: #dcdcdc; border-left: 3px solid #111; padding: 10px 12px; border-radius: 6px; font-size: 12px; color: #222; }
-  .detail-desc { font-size: 13.5px; line-height: 1.5; color: #222; }
+  .prereq-box { background: rgba(5, 5, 7, 0.08); border-left: 3px solid #050507; padding: 10px 12px; border-radius: 8px; font-size: 12px; }
+  .detail-desc { font-size: 13.5px; line-height: 1.5; }
 
-  /* Sketch-Accurate Add Event Modal + Tall iPhone iOS-Proportioned Keyboard */
+  /* Horizontal Weekly Canteen Carousel */
+  .canteen-carousel {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 2px 2px 6px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .canteen-carousel::-webkit-scrollbar { height: 4px; }
+  .canteen-carousel::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.22); border-radius: 4px; }
+
+  .canteen-day-card {
+    flex: 0 0 256px;
+    scroll-snap-align: start;
+    background: rgba(255, 255, 255, 0.065);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 16px;
+    padding: 13px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .canteen-day-card.today-card {
+    border-color: var(--acid-border);
+    background: rgba(236, 241, 0, 0.07);
+  }
+
+  .canteen-menu-row {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  /* Interactive Settings Toggles & Selectors */
+  .toggle-row {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+  }
+
+  .toggle-switch {
+    width: 42px;
+    height: 24px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    padding: 2px;
+    display: flex;
+    align-items: center;
+    transition: var(--transition);
+    flex-shrink: 0;
+  }
+
+  .toggle-switch.on {
+    background: var(--acid);
+  }
+
+  .toggle-knob {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    transition: var(--transition);
+  }
+
+  .toggle-switch.on .toggle-knob {
+    background: #050507;
+    transform: translateX(18px);
+  }
+
+  /* Add Event Modal + Proportional iOS Keyboard (No Suggestions & Zero Horizontal Crop) */
   .sketch-task-form {
     padding: 16px 22px 14px;
     display: flex;
@@ -1001,17 +1435,18 @@
 
   .sketch-due-input {
     width: 148px;
-    background: #d6d6d6;
-    border: none;
+    background: var(--acid-dim);
+    border: 1px solid var(--acid-border);
     border-radius: 8px;
     padding: 7px 11px;
-    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
     font-weight: 800;
     text-transform: uppercase;
-    color: #111;
+    color: var(--acid);
     cursor: pointer;
   }
-  .sketch-due-input:focus { outline: none; background: #c8c8c8; }
+  .sketch-due-input:focus { outline: none; }
 
   .sketch-title-row {
     display: flex;
@@ -1024,19 +1459,20 @@
     flex: 1;
     background: transparent;
     border: none;
-    border-bottom: 1.5px solid #999;
+    border-bottom: 1.5px solid rgba(255, 255, 255, 0.25);
     padding: 6px 2px;
+    font-family: 'Space Grotesk', sans-serif;
     font-size: 19px;
-    font-weight: 800;
-    color: #111;
+    font-weight: 700;
+    color: var(--text-primary);
   }
-  .sketch-title-input:focus { outline: none; border-bottom-color: #111; }
+  .sketch-title-input:focus { outline: none; border-bottom-color: var(--acid); }
 
   .sketch-check-circle {
     width: 26px;
     height: 26px;
     border-radius: 50%;
-    border: 2px solid #222;
+    border: 2px solid rgba(255, 255, 255, 0.4);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1047,13 +1483,14 @@
     color: transparent;
   }
   .sketch-check-circle.checked {
-    background: #111;
-    color: #fff;
+    background: var(--acid);
+    border-color: var(--acid);
+    color: #050507;
   }
 
   .sketch-divider {
     height: 1px;
-    background: #bcbcbc;
+    background: rgba(255, 255, 255, 0.12);
     width: 100%;
     margin: 2px 0;
   }
@@ -1062,7 +1499,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: #d2d2d2;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     padding: 6px 8px 6px 14px;
     border-radius: var(--radius-pill);
     gap: 8px;
@@ -1073,23 +1511,23 @@
     background: transparent;
     border: none;
     font-size: 12.5px;
-    font-weight: 700;
-    color: #111;
+    font-weight: 600;
+    color: var(--text-primary);
   }
   .sketch-loc-input:focus { outline: none; }
 
   .sketch-notes-area {
     width: 100%;
     min-height: 76px;
-    background: #dcdcdc;
-    border: none;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 12px;
     padding: 10px 12px;
     font-size: 13px;
-    color: #111;
+    color: var(--text-primary);
     resize: none;
   }
-  .sketch-notes-area:focus { outline: none; background: #d4d4d4; }
+  .sketch-notes-area:focus { outline: none; border-color: var(--acid-border); }
 
   .sketch-submit-row {
     display: flex;
@@ -1101,100 +1539,91 @@
     width: 46px;
     height: 46px;
     border-radius: 50%;
-    background: #111111;
-    color: #ffffff;
+    background: var(--acid);
+    color: #050507;
     border: none;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 6px 16px rgba(236, 241, 0, 0.22);
     transition: var(--transition);
   }
-  .round-confirm-btn:hover { transform: scale(1.06); background: #2c2c2c; }
+  .round-confirm-btn:hover { transform: scale(1.06); }
 
-  /* Simulated iPhone iOS-Proportioned Grayscale Keyboard (Taller ~285px with Predictive Strip + Bottom Mic/Emoji Bar) */
+  /* Simulated iPhone Keyboard (No Predictive Bar, Flex Keys so Zero Cropping) */
   .sim-keyboard {
-    background: #252525;
-    padding: 0 6px 24px;
+    width: 100%;
+    background: rgba(22, 22, 27, 0.98);
+    padding: 10px 5px 22px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    border-top: 1px solid #3c3c3c;
-  }
-  .kb-predictive-bar {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    background: #1e1e1e;
-    border-bottom: 1px solid #333;
-    padding: 8px 4px;
-    text-align: center;
-    font-size: 12.5px;
-    color: #bdbdbd;
-  }
-  .kb-predictive-bar span:not(:last-child) {
-    border-right: 1px solid #333;
+    gap: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
   }
   .kb-row {
+    width: 100%;
     display: flex;
     justify-content: center;
-    gap: 5px;
+    gap: 4px;
     padding: 0 2px;
   }
   .kb-key {
-    background: #484848;
-    color: #f2f2f2;
+    flex: 1 1 0;
+    min-width: 0;
+    background: rgba(255, 255, 255, 0.12);
+    color: #F7F7F5;
     border-radius: 6px;
-    height: 42px;
-    min-width: 31px;
-    padding: 0 6px;
+    height: 40px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 15px;
+    font-size: 14.5px;
     font-weight: 500;
-    box-shadow: 0 1.5px 0 #111;
+    box-shadow: 0 1.5px 0 rgba(0, 0, 0, 0.65);
     user-select: none;
     cursor: pointer;
+    transition: background 0.1s ease, color 0.1s ease;
   }
-  .kb-key:active { background: #666; }
-  .kb-key.wide { min-width: 44px; background: #363636; font-size: 12px; font-weight: 600; }
-  .kb-key.space { flex: 1; max-width: 175px; font-size: 12px; }
+  .kb-key:active,
+  .kb-key.pressed { background: var(--acid); color: #050507; }
+  .kb-key.wide { flex: 1.45 1 0; background: rgba(255, 255, 255, 0.07); font-size: 11.5px; font-weight: 600; }
+  .kb-key.space { flex: 4.5 1 0; font-size: 12px; }
   .kb-bottom-utility {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 2px 18px 0;
-    color: #9e9e9e;
+    padding: 2px 16px 0;
+    color: var(--text-secondary);
   }
 
   .wire-input {
     width: 100%;
     padding: 11px 12px;
-    border-radius: var(--radius-sm);
-    border: 1px solid #555;
-    background: #2a2a2a;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.07);
     color: #fff;
     font-size: 13px;
   }
 
   .chat-messages { display: flex; flex-direction: column; gap: 10px; min-height: 180px; max-height: 280px; overflow-y: auto; padding: 8px 0; }
   .msg-bubble { padding: 10px 14px; border-radius: 14px; font-size: 12.5px; line-height: 1.4; max-width: 82%; }
-  .msg-bot { background: #2f2f2f; color: #f2f2f2; align-self: flex-start; border-bottom-left-radius: 4px; }
-  .msg-user { background: #e2e2e2; color: #111; align-self: flex-end; border-bottom-right-radius: 4px; font-weight: 500; }
+  .msg-bot { background: rgba(255, 255, 255, 0.08); color: #f2f2f2; align-self: flex-start; border-bottom-left-radius: 4px; }
+  .msg-user { background: var(--acid); color: #050507; align-self: flex-end; border-bottom-right-radius: 4px; font-weight: 600; }
 
   .toast {
     position: absolute;
     top: 56px;
     left: 20px;
     right: 20px;
-    background: #f2f2f2;
-    color: #111;
+    background: var(--acid);
+    color: #050507;
     padding: 10px 14px;
-    border-radius: var(--radius-sm);
+    border-radius: 12px;
     font-size: 12px;
-    font-weight: 700;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+    font-weight: 800;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
     z-index: 100;
     display: none;
     align-items: center;
@@ -1205,7 +1634,7 @@
   .home-indicator {
     width: 134px;
     height: 5px;
-    background: #666;
+    background: rgba(255, 255, 255, 0.42);
     border-radius: 10px;
     position: absolute;
     bottom: 7px;
@@ -1217,31 +1646,27 @@
 </head>
 <body>
 
-  <!-- Desktop Frame Helper Bar -->
+  <!-- Top Prototype & Review Control Bar -->
   <div class="proto-toolbar">
     <button class="proto-btn" onclick="resetOnboarding()">Replay Onboarding</button>
     <button class="proto-btn" onclick="skipToHome()">Skip to Home</button>
   </div>
 
-  <!-- Main Centered Phone Stage -->
-  <div class="workspace">
+  <!-- Centered Phone Chassis -->
+  <div class="phone-column">
+    <div id="phone-frame" class="phone-frame">
 
-    <!-- Mobile Phone Chassis -->
-    <div class="phone-column">
-      <div id="phone-frame" class="phone-frame">
-        <!-- Status Bar with Flat Signal & Battery Icons -->
+      <!-- Seamless Feathered Status Bar -->
         <div class="status-bar">
           <span>9:41</span>
           <div class="dynamic-island"></div>
           <div class="status-icons" aria-label="Signal and Battery">
-            <!-- Flat Signal Bars SVG -->
             <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor">
               <rect x="1" y="8" width="2.5" height="4" rx="0.5"/>
               <rect x="5" y="6" width="2.5" height="6" rx="0.5"/>
               <rect x="9" y="3.5" width="2.5" height="8.5" rx="0.5"/>
               <rect x="13" y="1" width="2.5" height="11" rx="0.5"/>
             </svg>
-            <!-- Flat Battery SVG -->
             <svg width="22" height="12" viewBox="0 0 22 12" fill="none">
               <rect x="0.75" y="1.25" width="18" height="9.5" rx="2" stroke="currentColor" stroke-width="1.3"/>
               <rect x="2.5" y="3" width="14.5" height="6" rx="1" fill="currentColor"/>
@@ -1256,6 +1681,37 @@
           <span style="font-size:10px; opacity:0.6;">OK</span>
         </div>
 
+        <!-- Apple Wallet Pass Animation Overlay -->
+        <div id="wallet-overlay" class="wallet-anim-overlay">
+          <div class="apple-wallet-pass">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <svg width="86" height="22" viewBox="0 0 216 54" fill="none">
+                <rect x="0" y="3" width="9" height="48" fill="#050507"/>
+                <rect x="17" y="3" width="9" height="48" fill="#050507"/>
+                <rect x="34" y="3" width="9" height="48" fill="#050507"/>
+                <circle cx="74" cy="27" r="20" stroke="#050507" stroke-width="9" fill="none"/>
+                <rect x="105" y="3" width="9" height="48" fill="#050507"/>
+                <rect x="122" y="3" width="9" height="48" fill="#050507"/>
+                <rect x="139" y="3" width="9" height="48" fill="#050507"/>
+                <rect x="158" y="3" width="58" height="9" fill="#050507"/>
+                <rect x="158" y="22.5" width="58" height="9" fill="#050507"/>
+                <rect x="158" y="42" width="58" height="9" fill="#050507"/>
+              </svg>
+              <span style="font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:800; background:#050507; color:#ECF100; padding:3px 8px; border-radius:999px;">APPLE WALLET</span>
+            </div>
+            <div style="border-top:1px solid rgba(0,0,0,0.12); padding-top:12px;">
+              <div style="font-family:'Space Grotesk',sans-serif; font-size:18px; font-weight:800;">Alex Kovács</div>
+              <div style="font-size:12px; color:#444; font-weight:600; margin-top:2px;">BA Interaction Design • Neptun: M0M326</div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; font-family:'JetBrains Mono',monospace; font-size:10px; color:#555;">
+              <span>CAMPUS NFC ACCESS</span>
+              <span>VALID 2026/27/1</span>
+            </div>
+          </div>
+          <div class="wallet-check-ring">✓</div>
+          <div id="wallet-anim-status" style="font-family:'Space Grotesk',sans-serif; font-size:15px; font-weight:700; color:#F7F7F5;">Adding to Apple Wallet...</div>
+        </div>
+
         <!-- Viewport -->
         <div class="screen-viewport">
 
@@ -1264,28 +1720,100 @@
             <div class="onb-container">
               <div></div>
               <div class="onb-center">
-                <div class="logo-placeholder">[ UNIVERSITY LOGO ]</div>
+                <div class="mome-brand-block">
+                  <!-- Official MOME Geometric Brand Mark (Bold Bars + Hollow O Ring) -->
+                  <svg width="176" height="44" viewBox="0 0 216 54" fill="none" aria-label="MOME Brand Mark">
+                    <rect x="0" y="3" width="9" height="48" fill="#F7F7F5"/>
+                    <rect x="17" y="3" width="9" height="48" fill="#F7F7F5"/>
+                    <rect x="34" y="3" width="9" height="48" fill="#F7F7F5"/>
+                    <circle cx="74" cy="27" r="20" stroke="#F7F7F5" stroke-width="9" fill="none"/>
+                    <rect x="105" y="3" width="9" height="48" fill="#F7F7F5"/>
+                    <rect x="122" y="3" width="9" height="48" fill="#F7F7F5"/>
+                    <rect x="139" y="3" width="9" height="48" fill="#F7F7F5"/>
+                    <rect x="158" y="3" width="58" height="9" fill="#F7F7F5"/>
+                    <rect x="158" y="22.5" width="58" height="9" fill="#F7F7F5"/>
+                    <rect x="158" y="42" width="58" height="9" fill="#F7F7F5"/>
+                  </svg>
+                  <div class="mome-wordmark">MOME STUDENT HUB</div>
+                </div>
               </div>
               <button class="btn-primary" onclick="goScreen('screen-onb-2')">Log in</button>
             </div>
           </div>
 
-          <!-- ==================== ONBOARDING 2: LOGIN ==================== -->
+          <!-- ==================== ONBOARDING 2: LOGIN WITH TALLER KEYBOARD ==================== -->
           <div id="screen-onb-2" class="screen no-nav" data-screen-name="Onboarding 2 — University Login">
-            <div class="onb-container">
-              <div></div>
-              <div class="onb-center">
-                <div class="wire-box" style="text-align:left; display:flex; flex-direction:column; gap:12px;">
-                  <div style="font-size:16px; font-weight:700;">Sign in with University Email</div>
-                  <div style="background:#181818; padding:10px; border-radius:6px; font-size:12px; border:1px solid #444;">
-                    student.name@mome.hu
+            <div class="onb-container" style="padding-top:12px; padding-bottom:298px;">
+              <div class="onb-center" style="justify-content:center;">
+                <div class="glass-box" style="text-align:left; display:flex; flex-direction:column; gap:12px;">
+                  <div>
+                    <h1 style="font-family:'Space Grotesk',sans-serif; font-size:24px; font-weight:800; letter-spacing:-0.4px; line-height:1.15;">Sign in</h1>
+                    <p style="font-size:13px; color:var(--text-secondary); margin-top:4px;">Use university email</p>
                   </div>
-                  <div style="background:#181818; padding:10px; border-radius:6px; font-size:12px; border:1px solid #444; color:var(--text-muted);">
-                    ••••••••••••
+                  <div id="login-email-box" class="login-field-box">
+                    <span id="login-email-text" style="font-family:'JetBrains Mono',monospace; font-size:12px;">alex.kovacs@mome.hu</span>
                   </div>
+                  <div id="login-pass-box" class="login-field-box">
+                    <span id="login-pass-text" style="font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:1.5px;">••••••••••</span>
+                  </div>
+                  <button class="btn-primary" style="margin-top:4px;" onclick="goScreen('screen-onb-3')">Log In</button>
                 </div>
               </div>
-              <button class="btn-primary" onclick="goScreen('screen-onb-3')">Log In</button>
+            </div>
+
+            <!-- Taller iOS Keyboard Drawer (No Suggestions, No Auto-Flash Animation) -->
+            <div id="onb-login-keyboard" class="onb-keyboard-drawer">
+              <div class="sim-keyboard">
+                <div class="kb-row">
+                  <div class="kb-key" data-key="q">q</div>
+                  <div class="kb-key" data-key="w">w</div>
+                  <div class="kb-key" data-key="e">e</div>
+                  <div class="kb-key" data-key="r">r</div>
+                  <div class="kb-key" data-key="t">t</div>
+                  <div class="kb-key" data-key="y">y</div>
+                  <div class="kb-key" data-key="u">u</div>
+                  <div class="kb-key" data-key="i">i</div>
+                  <div class="kb-key" data-key="o">o</div>
+                  <div class="kb-key" data-key="p">p</div>
+                </div>
+                <div class="kb-row">
+                  <div class="kb-key" data-key="a">a</div>
+                  <div class="kb-key" data-key="s">s</div>
+                  <div class="kb-key" data-key="d">d</div>
+                  <div class="kb-key" data-key="f">f</div>
+                  <div class="kb-key" data-key="g">g</div>
+                  <div class="kb-key" data-key="h">h</div>
+                  <div class="kb-key" data-key="j">j</div>
+                  <div class="kb-key" data-key="k">k</div>
+                  <div class="kb-key" data-key="l">l</div>
+                </div>
+                <div class="kb-row">
+                  <div class="kb-key wide">⇧</div>
+                  <div class="kb-key" data-key="z">z</div>
+                  <div class="kb-key" data-key="x">x</div>
+                  <div class="kb-key" data-key="c">c</div>
+                  <div class="kb-key" data-key="v">v</div>
+                  <div class="kb-key" data-key="b">b</div>
+                  <div class="kb-key" data-key="n">n</div>
+                  <div class="kb-key" data-key="m">m</div>
+                  <div class="kb-key wide">⌫</div>
+                </div>
+                <div class="kb-row">
+                  <div class="kb-key wide">123</div>
+                  <div class="kb-key" data-key="@">@</div>
+                  <div class="kb-key space" data-key=" ">space</div>
+                  <div class="kb-key" data-key=".">.</div>
+                  <div class="kb-key wide" style="background:var(--acid); color:#050507; font-weight:800;" onclick="goScreen('screen-onb-3')">return</div>
+                </div>
+                <div class="kb-bottom-utility">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/>
+                  </svg>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/>
+                  </svg>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -1296,7 +1824,7 @@
               <div class="onb-center">
                 <div class="semester-open-block">
                   <div class="semester-eyebrow">2026 / 2027 • FALL SEMESTER</div>
-                  <div style="font-size:22px; font-weight:800; letter-spacing:-0.3px;">Activate semester?</div>
+                  <div style="font-family:'Space Grotesk',sans-serif; font-size:24px; font-weight:800; letter-spacing:-0.4px;">Activate semester?</div>
                   <p style="font-size:13px; color:var(--text-secondary); line-height:1.55; max-width:290px;">
                     Confirm whether you are enrolling for active studies this term or taking a passive semester. Choosing active syncs your course timetable, Neptun deadlines, and campus access.
                   </p>
@@ -1317,25 +1845,37 @@
             <div class="onb-container" style="padding-top:0; padding-bottom:24px;">
               <div class="onb-center" style="justify-content:space-between; padding-bottom:16px;">
                 <div class="lanyard-unit">
+                  <!-- Minimal Two-String Lanyard (No Hook or Clasp) -->
                   <div class="lanyard-v-wrap">
-                    <svg width="260" height="112" viewBox="0 0 260 112" fill="none">
-                      <polygon points="32,0 56,0 125,86 111,86" fill="#363636" stroke="#525252" stroke-width="1"/>
-                      <polygon points="228,0 204,0 135,86 149,86" fill="#2c2c2c" stroke="#525252" stroke-width="1"/>
-                      <rect x="115" y="83" width="30" height="12" rx="3" fill="#5e5e5e" stroke="#888" stroke-width="1"/>
-                      <path d="M130 95 V108" stroke="#999" stroke-width="2.5" stroke-linecap="round"/>
-                      <circle cx="130" cy="103" r="5" stroke="#999" stroke-width="2" fill="#111"/>
+                    <svg width="260" height="108" viewBox="0 0 260 108" fill="none">
+                      <line x1="48" y1="0" x2="118" y2="102" stroke="rgba(255,255,255,0.42)" stroke-width="5" stroke-linecap="round"/>
+                      <line x1="212" y1="0" x2="142" y2="102" stroke="rgba(255,255,255,0.32)" stroke-width="5" stroke-linecap="round"/>
                     </svg>
                   </div>
+                  <!-- Inactive Gray Card with Official Hollow-Ring MOME Mark -->
                   <div class="vertical-id-card" style="height:min(434px, 48vh);">
                     <div class="id-punch-slot"></div>
-                    <div class="id-card-logo-box">[ UNIVERSITY LOGO ]</div>
-                    <div class="id-holder-details">
-                      <div style="font-size:19px; font-weight:800;">Alex Kovács</div>
-                      <div style="font-size:12px; color:#333; font-weight:600;">BA Interaction Design</div>
-                      <div style="font-size:11px; color:#555; margin-top:4px;">Neptun ID: M0M326</div>
+                    <div class="id-card-logo-clean">
+                      <svg width="124" height="31" viewBox="0 0 216 54" fill="none">
+                        <rect x="0" y="3" width="9" height="48" fill="#F7F7F5"/>
+                        <rect x="17" y="3" width="9" height="48" fill="#F7F7F5"/>
+                        <rect x="34" y="3" width="9" height="48" fill="#F7F7F5"/>
+                        <circle cx="74" cy="27" r="20" stroke="#F7F7F5" stroke-width="9" fill="none"/>
+                        <rect x="105" y="3" width="9" height="48" fill="#F7F7F5"/>
+                        <rect x="122" y="3" width="9" height="48" fill="#F7F7F5"/>
+                        <rect x="139" y="3" width="9" height="48" fill="#F7F7F5"/>
+                        <rect x="158" y="3" width="58" height="9" fill="#F7F7F5"/>
+                        <rect x="158" y="22.5" width="58" height="9" fill="#F7F7F5"/>
+                        <rect x="158" y="42" width="58" height="9" fill="#F7F7F5"/>
+                      </svg>
                     </div>
-                    <div style="font-size:10.5px; font-weight:700; letter-spacing:0.9px; color:#555; text-transform:uppercase;">
-                      Student Identity Card
+                    <div class="id-holder-details">
+                      <div style="font-family:'Space Grotesk',sans-serif; font-size:20px; font-weight:800; color:#F7F7F5;">Alex Kovács</div>
+                      <div style="font-size:12px; color:#D4D4DC; font-weight:600;">BA Interaction Design</div>
+                      <div style="font-family:'JetBrains Mono',monospace; font-size:11px; color:#A2A2AA; margin-top:4px;">Neptun ID: M0M326</div>
+                    </div>
+                    <div style="font-family:'JetBrains Mono',monospace; font-size:10.5px; font-weight:700; letter-spacing:0.9px; color:#C4C4CC; text-transform:lowercase;">
+                      university id card
                     </div>
                   </div>
                 </div>
@@ -1352,24 +1892,36 @@
             <div class="onb-container" style="padding-top:0; padding-bottom:24px;">
               <div class="onb-center" style="justify-content:flex-start;">
                 <div class="lanyard-unit">
+                  <!-- Minimal Two-String Lanyard -->
                   <div class="lanyard-v-wrap">
-                    <svg width="260" height="112" viewBox="0 0 260 112" fill="none">
-                      <polygon points="32,0 56,0 125,86 111,86" fill="#363636" stroke="#525252" stroke-width="1"/>
-                      <polygon points="228,0 204,0 135,86 149,86" fill="#2c2c2c" stroke="#525252" stroke-width="1"/>
-                      <rect x="115" y="83" width="30" height="12" rx="3" fill="#5e5e5e" stroke="#888" stroke-width="1"/>
-                      <path d="M130 95 V108" stroke="#999" stroke-width="2.5" stroke-linecap="round"/>
-                      <circle cx="130" cy="103" r="5" stroke="#999" stroke-width="2" fill="#111"/>
+                    <svg width="260" height="108" viewBox="0 0 260 108" fill="none">
+                      <line x1="48" y1="0" x2="118" y2="102" stroke="rgba(255,255,255,0.42)" stroke-width="5" stroke-linecap="round"/>
+                      <line x1="212" y1="0" x2="142" y2="102" stroke="rgba(255,255,255,0.32)" stroke-width="5" stroke-linecap="round"/>
                     </svg>
                   </div>
-                  <div class="vertical-id-card" style="height:434px;">
+                  <!-- Active Solid White Card with Official Hollow-Ring MOME Mark -->
+                  <div class="vertical-id-card active-white-card" style="height:min(434px, 48vh);">
                     <div class="id-punch-slot"></div>
-                    <div class="id-card-logo-box">[ UNIVERSITY LOGO ]</div>
-                    <div class="id-holder-details">
-                      <div style="font-size:19px; font-weight:800;">Alex Kovács</div>
-                      <div style="font-size:12px; color:#333; font-weight:600;">BA Interaction Design</div>
-                      <div style="font-size:11px; color:#555; margin-top:4px;">Neptun ID: M0M326</div>
+                    <div class="id-card-logo-clean">
+                      <svg width="124" height="31" viewBox="0 0 216 54" fill="none">
+                        <rect x="0" y="3" width="9" height="48" fill="#050507"/>
+                        <rect x="17" y="3" width="9" height="48" fill="#050507"/>
+                        <rect x="34" y="3" width="9" height="48" fill="#050507"/>
+                        <circle cx="74" cy="27" r="20" stroke="#050507" stroke-width="9" fill="none"/>
+                        <rect x="105" y="3" width="9" height="48" fill="#050507"/>
+                        <rect x="122" y="3" width="9" height="48" fill="#050507"/>
+                        <rect x="139" y="3" width="9" height="48" fill="#050507"/>
+                        <rect x="158" y="3" width="58" height="9" fill="#050507"/>
+                        <rect x="158" y="22.5" width="58" height="9" fill="#050507"/>
+                        <rect x="158" y="42" width="58" height="9" fill="#050507"/>
+                      </svg>
                     </div>
-                    <div style="font-size:11.5px; font-weight:800; color:#111; background:#cfcfcf; padding:8px 16px; border-radius:999px;">
+                    <div class="id-holder-details">
+                      <div style="font-family:'Space Grotesk',sans-serif; font-size:20px; font-weight:800; color:#050507;">Alex Kovács</div>
+                      <div style="font-size:12px; color:#3A3A42; font-weight:600;">BA Interaction Design</div>
+                      <div style="font-family:'JetBrains Mono',monospace; font-size:11px; color:#5A5A64; margin-top:4px;">Neptun ID: M0M326</div>
+                    </div>
+                    <div style="font-family:'JetBrains Mono',monospace; font-size:10.5px; font-weight:800; color:#050507; background:#ECF100; padding:8px 16px; border-radius:999px;">
                       Activation successful
                     </div>
                   </div>
@@ -1385,15 +1937,13 @@
           <!-- ==================== MAIN TAB 1: HOME (TASKS & CALENDAR) ==================== -->
           <div id="screen-home" class="screen" data-screen-name="Tab 1: Home (Tasks & Schedule)">
             <div class="top-header">
-              <h1 id="home-title">Tasks & Schedule</h1>
+              <h1 id="home-title">Tasks &amp; Schedule</h1>
               <div class="header-actions">
-                <!-- Flat Utensils SVG Icon -->
                 <button class="icon-btn" title="Canteen Menu" onclick="openCanteenModal()">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>
                   </svg>
                 </button>
-                <!-- Flat Bell SVG Icon -->
                 <button class="icon-btn" title="Notifications" onclick="openNotificationsModal()">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
@@ -1422,60 +1972,27 @@
             <div class="pinned-wrapper" id="pinned-onboarding-card">
               <div class="pinned-card">
                 <div class="pinned-spine">ONBOARDING</div>
-                <div class="pinned-body" id="pinned-tasks-list">
-                  <!-- Rendered dynamically -->
-                </div>
+                <div class="pinned-body" id="pinned-tasks-list"></div>
               </div>
             </div>
 
-            <!-- Toggleable Calendar Grid -->
-            <div id="calendar-grid-section" class="calendar-grid-box" style="display:none;">
-              <div class="cal-month-row">
-                <span>September 2026</span>
-                <span style="font-size:11px; color:var(--text-secondary);">Shared Schedule</span>
-              </div>
-              <div class="cal-days-grid">
-                <div class="cal-day-header">M</div>
-                <div class="cal-day-header">T</div>
-                <div class="cal-day-header">W</div>
-                <div class="cal-day-header">T</div>
-                <div class="cal-day-header">F</div>
-                <div class="cal-day-header">S</div>
-                <div class="cal-day-header">S</div>
-                <div class="cal-cell">31</div>
-                <div class="cal-cell active-day has-dot">1</div>
-                <div class="cal-cell has-dot">2</div>
-                <div class="cal-cell has-dot">3</div>
-                <div class="cal-cell">4</div>
-                <div class="cal-cell">5</div>
-                <div class="cal-cell">6</div>
-                <div class="cal-cell has-dot">7</div>
-                <div class="cal-cell has-dot">8</div>
-                <div class="cal-cell">9</div>
-                <div class="cal-cell has-dot">10</div>
-                <div class="cal-cell">11</div>
-                <div class="cal-cell">12</div>
-                <div class="cal-cell">13</div>
-              </div>
-            </div>
+            <!-- Toggleable Full Multi-Month Scrollable Calendar Grid -->
+            <div id="calendar-grid-section" class="calendar-grid-box" style="display:none;"></div>
 
             <!-- 18-Week Scrollable Feed -->
-            <div id="weeks-container">
-              <!-- Populated dynamically by JS -->
-            </div>
+            <div id="weeks-container"></div>
           </div>
 
           <!-- ==================== MAIN TAB 2: BOOK & BROWSE ==================== -->
-          <div id="screen-book" class="screen" data-screen-name="Tab 2: Add event (Book & Browse)">
+          <div id="screen-book" class="screen" data-screen-name="Tab 2: add (Book & Browse)">
             <div class="top-header">
-              <h1>Add event</h1>
+              <h1>add</h1>
             </div>
 
             <div class="section-label">
               <span>Book Campus Services</span>
             </div>
 
-            <!-- 6-Tile Grid with Clean Flat SVG Icons (No Dashed Borders) -->
             <div class="service-grid">
               <div class="service-tile" onclick="openBookingModal('Sports Activities')">
                 <div class="tile-icon-flat">
@@ -1528,7 +2045,7 @@
             </div>
 
             <div class="section-label">
-              <span>Events & Open Calls</span>
+              <span>Events &amp; Open Calls</span>
             </div>
 
             <div class="filter-bar-row">
@@ -1536,7 +2053,7 @@
                 <button class="pill active" onclick="filterEvents('all', this)">All</button>
                 <button class="pill" onclick="filterEvents('Exhibitions', this)">Exhibitions</button>
                 <button class="pill" onclick="filterEvents('Workshops', this)">Workshops</button>
-                <button class="pill" onclick="filterEvents('Calls', this)">Grants & Calls</button>
+                <button class="pill" onclick="filterEvents('Calls', this)">Grants &amp; Calls</button>
               </div>
             </div>
 
@@ -1551,8 +2068,8 @@
 
             <div class="help-hero-section">
               <div class="chat-banner" onclick="openHelpChatModal('Unified Help Chat')">
-                <span style="font-size:11px; font-weight:700; text-transform:uppercase; color:var(--text-secondary);">Not sure who to ask?</span>
-                <div style="font-size:16px; font-weight:800;">Start a Unified Help Chat</div>
+                <span style="font-family:'JetBrains Mono',monospace; font-size:10.5px; font-weight:700; text-transform:uppercase; color:var(--acid);">Not sure who to ask?</span>
+                <div style="font-family:'Space Grotesk',sans-serif; font-size:17px; font-weight:800;">Start a Unified Help Chat</div>
               </div>
               <button class="btn-secondary btn-small" onclick="openPreviousChatsModal()">Previous chats</button>
             </div>
@@ -1575,7 +2092,7 @@
 
               <div class="dir-row">
                 <div>
-                  <div class="item-title">IT & Digital Systems</div>
+                  <div class="item-title">IT &amp; Digital Systems</div>
                   <div class="item-sub">EduID, Microsoft SSO, Wi-Fi, VPN</div>
                 </div>
                 <div class="dir-actions">
@@ -1608,7 +2125,7 @@
 
               <div class="dir-row">
                 <div>
-                  <div class="item-title">Grants & Scholarships</div>
+                  <div class="item-title">Grants &amp; Scholarships</div>
                   <div class="item-sub">Social grants, merit stipends, mobility</div>
                 </div>
                 <div class="dir-actions">
@@ -1619,7 +2136,7 @@
 
               <div class="dir-row">
                 <div>
-                  <div class="item-title">Campus & Dormitory Housing</div>
+                  <div class="item-title">Campus &amp; Dormitory Housing</div>
                   <div class="item-sub">Access cards, studio keys, dorms</div>
                 </div>
                 <div class="dir-actions">
@@ -1638,22 +2155,34 @@
 
             <div style="display:flex; flex-direction:column; align-items:center; padding:0 20px 22px;">
               <div class="lanyard-unit">
-                <div class="lanyard-v-wrap" style="height:62px;">
-                  <svg width="240" height="62" viewBox="0 0 240 62" fill="none">
-                    <polygon points="44,0 64,0 116,42 104,42" fill="#363636" stroke="#525252" stroke-width="1"/>
-                    <polygon points="196,0 176,0 124,42 136,42" fill="#2c2c2c" stroke="#525252" stroke-width="1"/>
-                    <rect x="106" y="39" width="28" height="10" rx="2.5" fill="#5e5e5e" stroke="#888" stroke-width="1"/>
-                    <path d="M120 49 V59" stroke="#999" stroke-width="2.5" stroke-linecap="round"/>
-                    <circle cx="120" cy="55" r="4.5" stroke="#999" stroke-width="2" fill="#111"/>
+                <!-- Minimal Two-String Lanyard -->
+                <div class="lanyard-v-wrap" style="height:64px; margin-bottom:-12px;">
+                  <svg width="240" height="64" viewBox="0 0 240 64" fill="none">
+                    <line x1="56" y1="0" x2="108" y2="58" stroke="rgba(255,255,255,0.42)" stroke-width="4.5" stroke-linecap="round"/>
+                    <line x1="184" y1="0" x2="132" y2="58" stroke="rgba(255,255,255,0.32)" stroke-width="4.5" stroke-linecap="round"/>
                   </svg>
                 </div>
-                <div id="digital-id-card" class="vertical-id-card id-tab-card" onclick="triggerNfcScan()">
+                <!-- Active Solid White University ID Card -->
+                <div id="digital-id-card" class="vertical-id-card active-white-card id-tab-card" onclick="triggerNfcScan()">
                   <div class="id-punch-slot"></div>
-                  <div class="id-card-logo-box">[ UNIVERSITY LOGO ]</div>
+                  <div class="id-card-logo-clean">
+                    <svg width="118" height="30" viewBox="0 0 216 54" fill="none">
+                      <rect x="0" y="3" width="9" height="48" fill="#050507"/>
+                      <rect x="17" y="3" width="9" height="48" fill="#050507"/>
+                      <rect x="34" y="3" width="9" height="48" fill="#050507"/>
+                      <circle cx="74" cy="27" r="20" stroke="#050507" stroke-width="9" fill="none"/>
+                      <rect x="105" y="3" width="9" height="48" fill="#050507"/>
+                      <rect x="122" y="3" width="9" height="48" fill="#050507"/>
+                      <rect x="139" y="3" width="9" height="48" fill="#050507"/>
+                      <rect x="158" y="3" width="58" height="9" fill="#050507"/>
+                      <rect x="158" y="22.5" width="58" height="9" fill="#050507"/>
+                      <rect x="158" y="42" width="58" height="9" fill="#050507"/>
+                    </svg>
+                  </div>
                   <div class="id-holder-details">
-                    <div style="font-size:17px; font-weight:800;">Alex Kovács</div>
-                    <div style="font-size:11.5px; color:#333; font-weight:600;">BA Interaction Design • Active</div>
-                    <div style="font-size:10.5px; color:#555; margin-top:4px;">Neptun: M0M326 • Valid: 2026/27/1</div>
+                    <div style="font-family:'Space Grotesk',sans-serif; font-size:18px; font-weight:800; color:#050507;">Alex Kovács</div>
+                    <div style="font-size:11.5px; color:#3A3A42; font-weight:600;">BA Interaction Design • Active</div>
+                    <div style="font-family:'JetBrains Mono',monospace; font-size:10px; color:#5A5A64; margin-top:4px;">Neptun: M0M326 • Valid: 2026/27/1</div>
                   </div>
                   <div id="nfc-status-pill" class="nfc-badge">TAP CARD TO ACTIVATE NFC</div>
                 </div>
@@ -1667,36 +2196,51 @@
             <div class="settings-list">
               <div class="setting-row" onclick="openSettingSheet('Notifications')">
                 <span>Notifications</span>
+                <span id="notif-summary-badge" style="font-size:11px; color:var(--text-secondary);">3 active ›</span>
               </div>
               <div class="setting-row" onclick="openSettingSheet('Language')">
                 <span>Language</span>
+                <span id="lang-summary-badge" style="font-size:11px; color:var(--text-secondary);">English ›</span>
               </div>
               <div class="setting-row" onclick="openAccountSheet()">
                 <span>Account</span>
+                <span style="font-size:11px; color:var(--text-secondary);">M0M326 ›</span>
               </div>
             </div>
           </div>
 
         </div>
 
-        <!-- ==================== BOTTOM NAVIGATION BAR (TEXT-ONLY PILLS + CENTERED + FAB) ==================== -->
+        <!-- ==================== BOTTOM NAVIGATION BAR (EQUAL-WIDTH BUTTONS + STACKED ICONS) ==================== -->
         <div id="bottom-nav" class="bottom-nav-wrapper hidden">
           <div class="nav-pill">
             <button class="nav-item active" data-target="screen-home" onclick="switchTab('screen-home', this)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/>
+              </svg>
               <span>Home</span>
             </button>
             <button class="nav-item" data-target="screen-book" onclick="switchTab('screen-book', this)">
-              <span>Add event</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+              </svg>
+              <span>add</span>
             </button>
             <button class="nav-item" data-target="screen-help" onclick="switchTab('screen-help', this)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.7 1c0 1.7-2.2 2.2-2.2 3.8"/><circle cx="12" cy="17.2" r="0.8" fill="currentColor" stroke="none"/>
+              </svg>
               <span>Help</span>
             </button>
             <button class="nav-item" data-target="screen-id" onclick="switchTab('screen-id', this)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2.2"/><line x1="13" y1="10" x2="18.5" y2="10"/><line x1="13" y1="14" x2="17" y2="14"/>
+              </svg>
               <span>ID</span>
             </button>
           </div>
           <button class="fab-add" title="Add event" onclick="openAddTaskModal()">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
               <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
             </svg>
           </button>
@@ -1707,15 +2251,12 @@
           <div id="modal-sheet" class="bottom-sheet"></div>
         </div>
 
-        <div class="home-indicator"></div>
-      </div>
+      <div class="home-indicator"></div>
     </div>
-
   </div>
 
 <script>
   // ==================== PROTOTYPE DATA ====================
-  // 3 Pinned Onboarding Tasks (Checkbox + Due Date + Task Name)
   let pinnedOnboardingTasks = [
     {
       id: 'onb-1',
@@ -2038,11 +2579,54 @@
   ];
 
   let currentHomeFilter = 'all';
+  let currentEventFilter = 'all';
   let isCalendarGridView = false;
   let newModalTaskDone = false;
+  let loginTypingTimers = [];
+
+  // ==================== ONBOARDING 2 KEYBOARD DRAWER ====================
+  function getActiveContextName() {
+    const modalOpen = document.getElementById('modal-backdrop').classList.contains('open');
+    const activeScreen = document.querySelector('.screen.active');
+    const baseName = activeScreen ? activeScreen.getAttribute('data-screen-name') : 'Unknown Screen';
+    if (modalOpen && window._currentModalTitle) {
+      return `${baseName} → [${window._currentModalTitle}]`;
+    }
+    return baseName;
+  }
+
+  function updateReviewContextBadge() {}
+
+  function clearLoginAnimation() {
+    loginTypingTimers.forEach(t => clearTimeout(t));
+    loginTypingTimers = [];
+    document.querySelectorAll('#onb-login-keyboard .kb-key').forEach(k => k.classList.remove('pressed'));
+  }
+
+  function startLoginKeyboardSequence() {
+    clearLoginAnimation();
+    const kb = document.getElementById('onb-login-keyboard');
+    const emailBox = document.getElementById('login-email-box');
+    const passBox = document.getElementById('login-pass-box');
+    const emailEl = document.getElementById('login-email-text');
+    const passEl = document.getElementById('login-pass-text');
+
+    if (!kb || !emailEl || !passEl) return;
+
+    kb.classList.remove('open');
+    emailBox.classList.remove('focused');
+    passBox.classList.remove('focused');
+    emailEl.textContent = 'alex.kovacs@mome.hu';
+    passEl.textContent = '••••••••••';
+
+    loginTypingTimers.push(setTimeout(() => {
+      kb.classList.add('open');
+    }, 120));
+  }
 
   // ==================== NAVIGATION & ONBOARDING ====================
   function goScreen(screenId) {
+    clearLoginAnimation();
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     document.getElementById(screenId).classList.add('active');
 
@@ -2053,6 +2637,12 @@
     } else {
       nav.classList.remove('hidden');
     }
+
+    if (screenId === 'screen-onb-2') {
+      startLoginKeyboardSequence();
+    }
+
+    updateReviewContextBadge();
   }
 
   function selectSemesterStatus(status) {
@@ -2062,11 +2652,24 @@
 
   function completeOnboarding(addedWallet) {
     if (addedWallet) {
-      showToast('Digital University ID added to Wallet');
+      const overlay = document.getElementById('wallet-overlay');
+      const statusText = document.getElementById('wallet-anim-status');
+      statusText.textContent = 'Adding to Apple Wallet...';
+      overlay.classList.add('show');
+
+      setTimeout(() => {
+        statusText.textContent = 'Added to Apple Wallet';
+      }, 950);
+
+      setTimeout(() => {
+        overlay.classList.remove('show');
+        switchTab('screen-home', document.querySelector('.nav-item[data-target="screen-home"]'));
+        showToast('Digital University ID added to Wallet');
+      }, 2450);
     } else {
       showToast('Semester & ID activated');
+      switchTab('screen-home', document.querySelector('.nav-item[data-target="screen-home"]'));
     }
-    switchTab('screen-home', document.querySelector('.nav-item[data-target="screen-home"]'));
   }
 
   function resetOnboarding() {
@@ -2119,7 +2722,7 @@
           <div class="task-detail-date">DUE ${t.due} • ONBOARDING</div>
           <div class="task-detail-title">${t.title}</div>
         </div>
-        <button onclick="closeModal()" style="background:#ccc; border:none; width:28px; height:28px; border-radius:50%; font-weight:700; cursor:pointer;">✕</button>
+        <button class="round-close-btn" onclick="closeModal()" style="background:rgba(5,5,7,0.14); color:#050507;" aria-label="Close">✕</button>
       </div>
       <div class="location-cta-bar">
         <span class="location-text">${t.location}</span>
@@ -2129,10 +2732,98 @@
         <strong>Prerequisites:</strong> ${t.prereq}
       </div>
       <p class="detail-desc">${t.desc}</p>
-      <button class="btn-primary" style="background:#111; color:#fff;" onclick="togglePinnedTask('${t.id}'); closeModal();">
+      <button class="btn-primary" style="background:#050507; color:var(--acid); box-shadow:none;" onclick="togglePinnedTask('${t.id}'); closeModal();">
         ${t.completed ? 'Mark as Incomplete' : 'Complete Task'}
       </button>
-    `, false, 'Onboarding Task Detail');
+    `, true, 'Onboarding Task Detail');
+  }
+
+  // ==================== FULL MULTI-MONTH SCROLLABLE CALENDAR GRID ====================
+  const calendarMonthsData = [
+    {
+      name: 'September 2026',
+      days: [
+        { d: 31, other: true }, { d: 1, active: true, dot: true }, { d: 2, dot: true }, { d: 3, dot: true }, { d: 4, dot: true }, { d: 5 }, { d: 6 },
+        { d: 7, dot: true }, { d: 8 }, { d: 9, dot: true }, { d: 10, dot: true }, { d: 11, dot: true }, { d: 12 }, { d: 13 },
+        { d: 14 }, { d: 15, dot: true }, { d: 16 }, { d: 17 }, { d: 18 }, { d: 19 }, { d: 20 },
+        { d: 21 }, { d: 22 }, { d: 23 }, { d: 24 }, { d: 25 }, { d: 26 }, { d: 27 },
+        { d: 28 }, { d: 29, dot: true }, { d: 30 }, { d: 1, other: true }, { d: 2, other: true }, { d: 3, other: true }, { d: 4, other: true }
+      ]
+    },
+    {
+      name: 'October 2026',
+      days: [
+        { d: 28, other: true }, { d: 29, other: true }, { d: 30, other: true }, { d: 1 }, { d: 2 }, { d: 3 }, { d: 4 },
+        { d: 5 }, { d: 6 }, { d: 7 }, { d: 8 }, { d: 9 }, { d: 10 }, { d: 11 },
+        { d: 12 }, { d: 13 }, { d: 14 }, { d: 15 }, { d: 16 }, { d: 17 }, { d: 18 },
+        { d: 19, dot: true }, { d: 20 }, { d: 21, dot: true }, { d: 22 }, { d: 23, dot: true }, { d: 24 }, { d: 25 },
+        { d: 26 }, { d: 27 }, { d: 28 }, { d: 29 }, { d: 30 }, { d: 31 }, { d: 1, other: true }
+      ]
+    },
+    {
+      name: 'November 2026',
+      days: [
+        { d: 26, other: true }, { d: 27, other: true }, { d: 28, other: true }, { d: 29, other: true }, { d: 30, other: true }, { d: 31, other: true }, { d: 1 },
+        { d: 2 }, { d: 3 }, { d: 4 }, { d: 5 }, { d: 6 }, { d: 7 }, { d: 8 },
+        { d: 9 }, { d: 10 }, { d: 11 }, { d: 12 }, { d: 13 }, { d: 14 }, { d: 15 },
+        { d: 16 }, { d: 17, dot: true }, { d: 18 }, { d: 19 }, { d: 20 }, { d: 21 }, { d: 22 },
+        { d: 23 }, { d: 24 }, { d: 25 }, { d: 26 }, { d: 27 }, { d: 28 }, { d: 29 },
+        { d: 30 }, { d: 1, other: true }, { d: 2, other: true }, { d: 3, other: true }, { d: 4, other: true }, { d: 5, other: true }, { d: 6, other: true }
+      ]
+    },
+    {
+      name: 'December 2026',
+      days: [
+        { d: 30, other: true }, { d: 1 }, { d: 2 }, { d: 3 }, { d: 4 }, { d: 5 }, { d: 6 },
+        { d: 7 }, { d: 8 }, { d: 9 }, { d: 10 }, { d: 11 }, { d: 12 }, { d: 13 },
+        { d: 14 }, { d: 15 }, { d: 16 }, { d: 17 }, { d: 18 }, { d: 19 }, { d: 20 },
+        { d: 21 }, { d: 22 }, { d: 23 }, { d: 24 }, { d: 25 }, { d: 26 }, { d: 27 },
+        { d: 28 }, { d: 29 }, { d: 30 }, { d: 31 }, { d: 1, other: true }, { d: 2, other: true }, { d: 3, other: true }
+      ]
+    },
+    {
+      name: 'January 2027',
+      days: [
+        { d: 28, other: true }, { d: 29, other: true }, { d: 30, other: true }, { d: 31, other: true }, { d: 1 }, { d: 2 }, { d: 3 },
+        { d: 4, dot: true }, { d: 5 }, { d: 6, dot: true }, { d: 7 }, { d: 8, dot: true }, { d: 9 }, { d: 10 },
+        { d: 11, dot: true }, { d: 12 }, { d: 13 }, { d: 14 }, { d: 15 }, { d: 16 }, { d: 17 },
+        { d: 18 }, { d: 19 }, { d: 20 }, { d: 21 }, { d: 22 }, { d: 23 }, { d: 24 },
+        { d: 25 }, { d: 26 }, { d: 27 }, { d: 28 }, { d: 29 }, { d: 30 }, { d: 31 }
+      ]
+    }
+  ];
+
+  function renderCalendarMonths() {
+    const grid = document.getElementById('calendar-grid-section');
+    if (!grid) return;
+
+    grid.innerHTML = calendarMonthsData.map(m => `
+      <div class="cal-month-section">
+        <div class="cal-month-row">
+          <span>${m.name}</span>
+        </div>
+        <div class="cal-days-grid">
+          <div class="cal-day-header">M</div>
+          <div class="cal-day-header">T</div>
+          <div class="cal-day-header">W</div>
+          <div class="cal-day-header">T</div>
+          <div class="cal-day-header">F</div>
+          <div class="cal-day-header">S</div>
+          <div class="cal-day-header">S</div>
+          ${m.days.map(cell => `
+            <div class="cal-cell ${cell.other ? 'other-month' : ''} ${cell.active ? 'active-day' : ''} ${cell.dot ? 'has-dot' : ''}" onclick="selectCalendarDate(this, '${m.name}', ${cell.d})">
+              ${cell.d}
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function selectCalendarDate(cellEl, monthName, dayNum) {
+    document.querySelectorAll('#calendar-grid-section .cal-cell').forEach(c => c.classList.remove('active-day'));
+    cellEl.classList.add('active-day');
+    showToast(`${monthName.split(' ')[0]} ${dayNum} selected`);
   }
 
   // ==================== RENDER 18-WEEK HOME FEED ====================
@@ -2159,10 +2850,9 @@
           </div>
         `).join('');
       } else {
-        stackHtml = `<div class="task-item-card" style="opacity:0.45; cursor:default;"><span class="item-title" style="font-weight:400; font-size:12px;">No scheduled items</span></div>`;
+        stackHtml = `<div class="task-item-card" style="opacity:0.35; cursor:default; min-height:44px;"></div>`;
       }
 
-      // Show full "WEEK X" text when stack has >= 2 tasks (tall enough to spell out), otherwise compact number (or milestone title)
       const spineText = wk.milestone
         ? wk.fullLabel
         : (weekItems.length >= 2 ? wk.fullLabel : wk.shortLabel);
@@ -2193,7 +2883,7 @@
     isCalendarGridView = !isCalendarGridView;
     const grid = document.getElementById('calendar-grid-section');
     const btn = document.getElementById('view-toggle-btn');
-    grid.style.display = isCalendarGridView ? 'block' : 'none';
+    grid.style.display = isCalendarGridView ? 'flex' : 'none';
     btn.classList.toggle('active', isCalendarGridView);
     showToast(isCalendarGridView ? 'Calendar Grid shown' : 'Calendar Grid hidden');
   }
@@ -2207,7 +2897,7 @@
   }
 
   // ==================== RENDER BROWSE EVENTS ====================
-  function renderBrowseEvents(cat = 'all') {
+  function renderBrowseEvents(cat = currentEventFilter) {
     const list = document.getElementById('events-browse-list');
     list.innerHTML = '';
     const filtered = cat === 'all' ? browseEventsData : browseEventsData.filter(e => e.category === cat);
@@ -2230,6 +2920,7 @@
   }
 
   function filterEvents(cat, pillEl) {
+    currentEventFilter = cat;
     document.querySelectorAll('#screen-book .pill').forEach(p => p.classList.remove('active'));
     pillEl.classList.add('active');
     renderBrowseEvents(cat);
@@ -2260,21 +2951,25 @@
       tasksData = tasksData.filter(t => t.id !== 'cal-' + ev.id);
       showToast('Removed from Schedule');
     }
-    renderBrowseEvents();
+    renderBrowseEvents(currentEventFilter);
     renderHomeFeed();
   }
 
   // ==================== MODAL SYSTEM ====================
-  function openModal(html, isDark = false, contextTitle = 'Bottom Sheet', extraClass = '') {
+  function openModal(html, isAcid = false, contextTitle = 'Bottom Sheet', extraClass = '') {
+    window._currentModalTitle = contextTitle;
     const backdrop = document.getElementById('modal-backdrop');
     const sheet = document.getElementById('modal-sheet');
-    sheet.className = `bottom-sheet ${isDark ? 'dark-sheet' : ''} ${extraClass}`.trim();
+    sheet.className = `bottom-sheet ${isAcid ? 'acid-sheet' : ''} ${extraClass}`.trim();
     sheet.innerHTML = extraClass === 'tall-task-sheet' ? html : `<div class="sheet-handle"></div>` + html;
     backdrop.classList.add('open');
+    updateReviewContextBadge();
   }
 
   function closeModal() {
     document.getElementById('modal-backdrop').classList.remove('open');
+    window._currentModalTitle = null;
+    updateReviewContextBadge();
   }
 
   function closeModalOnBackdrop(e) {
@@ -2291,7 +2986,7 @@
           <div class="task-detail-date">${t.day}</div>
           <div class="task-detail-title">${t.title}</div>
         </div>
-        <button onclick="closeModal()" style="background:#ccc; border:none; width:28px; height:28px; border-radius:50%; font-weight:700; cursor:pointer;">✕</button>
+        <button class="round-close-btn" onclick="closeModal()" style="background:rgba(5,5,7,0.14); color:#050507;" aria-label="Close">✕</button>
       </div>
 
       <div class="location-cta-bar">
@@ -2306,12 +3001,12 @@
       <p class="detail-desc">${t.desc}</p>
 
       <div style="display:flex; gap:8px; margin-top:6px;">
-        <button class="btn-primary" style="background:#111; color:#fff;" onclick="toggleTaskComplete('${t.id}'); closeModal();">
+        <button class="btn-primary" style="background:#050507; color:var(--acid); box-shadow:none;" onclick="toggleTaskComplete('${t.id}'); closeModal();">
           ${t.completed ? 'Mark as Incomplete' : 'Complete Task'}
         </button>
-        ${t.optional ? `<button class="btn-secondary" style="width:auto; background:#ccc; color:#111; border:none;" onclick="deleteOptionalTask('${t.id}')">Remove</button>` : ''}
+        ${t.optional ? `<button class="btn-secondary" style="width:auto; background:rgba(5,5,7,0.12); color:#050507; border:none;" onclick="deleteOptionalTask('${t.id}')">Remove</button>` : ''}
       </div>
-    `, false, 'Task Detail Card');
+    `, true, 'Task Detail Card');
   }
 
   function deleteOptionalTask(id) {
@@ -2324,40 +3019,40 @@
   function triggerTaskCta(action, title) {
     if (action === 'neptun-guide') {
       openModal(`
-        <div style="font-size:12px; font-weight:800; color:#555;">STEP-BY-STEP NEPTUN GUIDE</div>
-        <div style="font-size:18px; font-weight:900;">How to Register Courses</div>
-        <ol style="padding-left:18px; font-size:13px; line-height:1.6; color:#222; display:flex; flex-direction:column; gap:8px;">
+        <div style="font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:800; opacity:0.7;">STEP-BY-STEP NEPTUN GUIDE</div>
+        <div style="font-family:'Space Grotesk',sans-serif; font-size:20px; font-weight:800;">How to Register Courses</div>
+        <ol style="padding-left:18px; font-size:13px; line-height:1.6; display:flex; flex-direction:column; gap:8px;">
           <li>Log into <strong>neptun.mome.hu</strong> using your Neptun code (M0M326).</li>
           <li>Navigate to <strong>Subjects → Register for subjects</strong>.</li>
           <li>Select Term: <strong>2026/27/1</strong> and filter by <em>"Curriculum subjects"</em>.</li>
           <li>Click <strong>+ Register</strong> on mandatory lectures first, then choose lab time slots.</li>
         </ol>
-        <button class="btn-primary" style="background:#111; color:#fff;" onclick="closeModal(); showToast('Redirecting to Neptun SSO...');">Launch Neptun Portal</button>
-      `, false, 'Neptun Guide Sheet');
+        <button class="btn-primary" style="background:#050507; color:var(--acid); box-shadow:none;" onclick="closeModal(); showToast('Redirecting to Neptun SSO...');">Launch Neptun Portal</button>
+      `, true, 'Neptun Guide Sheet');
     } else if (action === 'uni-map') {
       openModal(`
-        <div style="font-size:12px; font-weight:800; color:#555;">MOME CAMPUS WAYFINDING</div>
-        <div style="font-size:18px; font-weight:900;">Indoor Campus Map</div>
-        <div style="background:#ccc; height:160px; border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:16px;">
-          <div style="font-weight:800; font-size:13px;">[Wireframe Campus Floorplan]</div>
-          <div style="font-size:11px; color:#444; margin-top:4px;">Main Gate → Zugligeti út 9-25 → Building A/B</div>
+        <div style="font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:800; opacity:0.7;">MOME CAMPUS WAYFINDING</div>
+        <div style="font-family:'Space Grotesk',sans-serif; font-size:20px; font-weight:800;">Indoor Campus Map</div>
+        <div style="background:rgba(5,5,7,0.1); height:160px; border-radius:14px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:16px;">
+          <div style="font-weight:800; font-size:13px;">MOME Zugligeti Campus Floorplan</div>
+          <div style="font-size:11px; opacity:0.75; margin-top:4px;">Main Gate → Zugligeti út 9-25 → Building A/B</div>
         </div>
-        <button class="btn-primary" style="background:#111; color:#fff;" onclick="closeModal()">Done</button>
-      `, false, 'University Map Sheet');
+        <button class="btn-primary" style="background:#050507; color:var(--acid); box-shadow:none;" onclick="closeModal()">Done</button>
+      `, true, 'University Map Sheet');
     } else {
       closeModal();
       showToast('Opening external link...');
     }
   }
 
-  // Sketch-Accurate Add Event Modal (+) with Tall iOS-Proportioned Keyboard
+  // Add Event Modal (+) with Proportional iOS Keyboard (No Suggestions & Zero Horizontal Crop)
   function openAddTaskModal() {
     newModalTaskDone = false;
     openModal(`
       <div class="sketch-task-form">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <input id="new-task-due" class="sketch-due-input" type="text" value="04 SEP 2026" aria-label="Select date" title="Tap to select date">
-          <button onclick="closeModal()" style="background:#cfcfcf; color:#111; border:none; width:26px; height:26px; border-radius:50%; font-weight:700; cursor:pointer; font-size:12px;">✕</button>
+          <button class="round-close-btn" onclick="closeModal()" style="background:rgba(255,255,255,0.12); color:#fff; width:28px; height:28px; min-width:28px; min-height:28px; font-size:12px;" aria-label="Close">✕</button>
         </div>
 
         <div class="sketch-title-row">
@@ -2369,7 +3064,7 @@
 
         <div class="sketch-loc-pill">
           <input id="new-task-loc" class="sketch-loc-input" type="text" placeholder="Location or virtual call link">
-          <button type="button" class="cta-pill-btn" onclick="cycleLocationCta(this)">Get directions</button>
+          <button type="button" class="cta-pill-btn" style="background:var(--acid); color:#050507;" onclick="cycleLocationCta(this)">Get directions</button>
         </div>
 
         <textarea id="new-task-notes" class="sketch-notes-area" placeholder="Notes..."></textarea>
@@ -2383,13 +3078,8 @@
         </div>
       </div>
 
-      <!-- Simulated Tall iPhone iOS-Proportioned Keyboard -->
+      <!-- Simulated iPhone Keyboard (No Predictive Bar, Full Width) -->
       <div class="sim-keyboard">
-        <div class="kb-predictive-bar">
-          <span>"Event"</span>
-          <span>Studio</span>
-          <span>MOME</span>
-        </div>
         <div class="kb-row">
           <div class="kb-key" onclick="typeSimKey('Q')">Q</div>
           <div class="kb-key" onclick="typeSimKey('W')">W</div>
@@ -2427,7 +3117,7 @@
         <div class="kb-row">
           <div class="kb-key wide">123</div>
           <div class="kb-key space" onclick="typeSimKey(' ')">space</div>
-          <div class="kb-key wide" onclick="saveNewPersonalTask()">return</div>
+          <div class="kb-key wide" style="background:var(--acid); color:#050507; font-weight:800;" onclick="saveNewPersonalTask()">return</div>
         </div>
         <div class="kb-bottom-utility">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -2503,13 +3193,13 @@
   // Service Booking Modal
   function openBookingModal(serviceName) {
     openModal(`
-      <div style="font-size:12px; color:var(--text-secondary); font-weight:700;">BOOK CAMPUS SERVICE</div>
-      <div style="font-size:18px; font-weight:800;">${serviceName}</div>
+      <div style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--acid); font-weight:700;">BOOK CAMPUS SERVICE</div>
+      <div style="font-family:'Space Grotesk',sans-serif; font-size:20px; font-weight:800;">${serviceName}</div>
       <div style="display:flex; flex-direction:column; gap:8px;">
         <button class="btn-secondary" onclick="confirmBooking('${serviceName}', 'Tomorrow • 10:00 – 11:30')">Tomorrow • 10:00 – 11:30 (Available)</button>
         <button class="btn-secondary" onclick="confirmBooking('${serviceName}', 'Thu, Sep 3 • 14:00 – 15:30')">Thu, Sep 3 • 14:00 – 15:30 (Available)</button>
       </div>
-    `, true, 'Service Booking Sheet');
+    `, false, 'Service Booking Sheet');
   }
 
   function confirmBooking(service, slot) {
@@ -2537,10 +3227,10 @@
     openModal(`
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <div>
-          <div style="font-size:11px; color:var(--text-secondary);">SUPPORT CHANNEL</div>
-          <div style="font-size:16px; font-weight:800;">${dept}</div>
+          <div style="font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--acid);">SUPPORT CHANNEL</div>
+          <div style="font-family:'Space Grotesk',sans-serif; font-size:18px; font-weight:800;">${dept}</div>
         </div>
-        <button onclick="closeModal()" style="background:#333; color:#fff; border:none; width:28px; height:28px; border-radius:50%; cursor:pointer;">✕</button>
+        <button class="round-close-btn" onclick="closeModal()" style="background:rgba(255,255,255,0.12); color:#fff;" aria-label="Close">✕</button>
       </div>
       <div id="chat-box" class="chat-messages">
         <div class="msg-bubble msg-bot">
@@ -2551,24 +3241,24 @@
         <input id="chat-input" class="wire-input" type="text" placeholder="Type your question...">
         <button class="btn-primary" style="width:auto; padding:0 16px;" onclick="sendChatMsg('${dept}')">Send</button>
       </div>
-    `, true, 'Help Desk Chat Sheet');
+    `, false, 'Help Desk Chat Sheet');
   }
 
   function openPreviousChatsModal() {
     openModal(`
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <div style="font-size:18px; font-weight:800;">Previous Chats</div>
-        <button onclick="closeModal()" style="background:#333; color:#fff; border:none; width:28px; height:28px; border-radius:50%; cursor:pointer;">✕</button>
+        <div style="font-family:'Space Grotesk',sans-serif; font-size:18px; font-weight:800;">Previous Chats</div>
+        <button class="round-close-btn" onclick="closeModal()" style="background:rgba(255,255,255,0.12); color:#fff;" aria-label="Close">✕</button>
       </div>
-      <div class="wire-box" style="cursor:pointer;" onclick="openHelpChatModal('IT Support')">
-        <div style="font-size:11px; color:var(--text-secondary);">AUG 25 • RESOLVED</div>
-        <div style="font-size:13.5px; font-weight:700; margin-top:2px;">EduID & Campus Wi-Fi Setup</div>
+      <div class="glass-box" style="cursor:pointer;" onclick="openHelpChatModal('IT Support')">
+        <div style="font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--acid);">AUG 25 • RESOLVED</div>
+        <div style="font-size:13.5px; font-weight:700; margin-top:2px;">EduID &amp; Campus Wi-Fi Setup</div>
       </div>
-      <div class="wire-box" style="cursor:pointer;" onclick="openHelpChatModal('Student Services')">
-        <div style="font-size:11px; color:var(--text-secondary);">AUG 19 • RESOLVED</div>
+      <div class="glass-box" style="cursor:pointer;" onclick="openHelpChatModal('Student Services')">
+        <div style="font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--acid);">AUG 19 • RESOLVED</div>
         <div style="font-size:13.5px; font-weight:700; margin-top:2px;">Enrollment Certificate Request</div>
       </div>
-    `, true, 'Previous Chats Sheet');
+    `, false, 'Previous Chats Sheet');
   }
 
   function sendChatMsg(dept) {
@@ -2586,47 +3276,133 @@
 
   function openFaqModal(dept) {
     openModal(`
-      <div style="font-size:11px; color:var(--text-secondary);">DEPARTMENT FAQ</div>
-      <div style="font-size:18px; font-weight:800;">${dept} — Common Questions</div>
-      <div class="wire-box" style="font-size:12px; line-height:1.5;">
+      <div style="font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--acid);">DEPARTMENT FAQ</div>
+      <div style="font-family:'Space Grotesk',sans-serif; font-size:18px; font-weight:800;">${dept} — Common Questions</div>
+      <div class="glass-box" style="font-size:12px; line-height:1.5;">
         <strong>Q: Where do I find my Neptun login credentials?</strong><br>
         A: Sent to your personal email upon admission acceptance.
       </div>
-      <div class="wire-box" style="font-size:12px; line-height:1.5;">
+      <div class="glass-box" style="font-size:12px; line-height:1.5;">
         <strong>Q: What if a mandatory course is full?</strong><br>
         A: Contact Academic Administration via the help chat to request a capacity override.
       </div>
       <button class="btn-primary" onclick="closeModal()">Close FAQ</button>
-    `, true, 'Department FAQ Sheet');
+    `, false, 'Department FAQ Sheet');
   }
+
+  // Horizontal Weekly Canteen Menu Carousel (Mon–Fri, Menu A & Menu B Vegetarian)
+  const weeklyCanteenMenu = [
+    {
+      day: 'Monday • Sep 1',
+      today: true,
+      soup: 'Roasted Pumpkin Cream Soup (V)',
+      menuA: 'Paprika Chicken with Homemade Nokedli',
+      menuB: 'Lentil & Sweet Potato Coconut Curry'
+    },
+    {
+      day: 'Tuesday • Sep 2',
+      today: false,
+      soup: 'Hungarian Tarragon Vegetable Soup (V)',
+      menuA: 'Grilled Turkey Breast with Herb Polenta',
+      menuB: 'Spinach & Ricotta Cannelloni Bake'
+    },
+    {
+      day: 'Wednesday • Sep 3',
+      today: false,
+      soup: 'Clear Forest Mushroom Consommé (V)',
+      menuA: 'Slow-Braised Beef Stew with Parsley Potatoes',
+      menuB: 'Crispy Chickpea & Roasted Beetroot Bowl'
+    },
+    {
+      day: 'Thursday • Sep 4',
+      today: false,
+      soup: 'Tomato & Fresh Basil Bisque (V)',
+      menuA: 'Baked Trout Fillet with Lemon Quinoa',
+      menuB: 'Wild Mushroom Risotto with Aged Parmesan'
+    },
+    {
+      day: 'Friday • Sep 5',
+      today: false,
+      soup: 'Green Pea & Mint Velouté (V)',
+      menuA: 'Crispy Pork Schnitzel with Potato Salad',
+      menuB: 'Grilled Halloumi & Ratatouille Couscous'
+    }
+  ];
 
   function openCanteenModal() {
     openModal(`
-      <div style="font-size:11px; color:var(--text-secondary);">TODAY ON CAMPUS</div>
-      <div style="font-size:18px; font-weight:800;">MOME Canteen Daily Menu</div>
-      <div class="wire-box" style="font-size:12.5px; line-height:1.6;">
-        • <strong>Soup:</strong> Roasted Pumpkin Cream Soup (V)<br>
-        • <strong>Menu A:</strong> Paprika Chicken with Nokedli<br>
-        • <strong>Menu B (Vegan):</strong> Lentil & Sweet Potato Curry<br>
-        • <strong>Hours:</strong> 11:30 – 15:00 (Ground Floor)
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div style="font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--acid);">WEEKLY MENU • 11:30 – 15:00</div>
+          <div style="font-family:'Space Grotesk',sans-serif; font-size:18px; font-weight:800;">MOME Canteen</div>
+        </div>
+        <button class="round-close-btn" onclick="closeModal()" style="background:rgba(255,255,255,0.12); color:#fff;" aria-label="Close">✕</button>
       </div>
-      <button class="btn-primary" onclick="closeModal()">Close</button>
-    `, true, 'Canteen Menu Sheet');
+
+      <div class="canteen-carousel">
+        ${weeklyCanteenMenu.map(item => `
+          <div class="canteen-day-card ${item.today ? 'today-card' : ''}">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-family:'Space Grotesk',sans-serif; font-size:14px; font-weight:800;">${item.day}</span>
+              ${item.today ? `<span style="font-family:'JetBrains Mono',monospace; font-size:9px; font-weight:800; background:var(--acid); color:#050507; padding:2px 6px; border-radius:999px;">TODAY</span>` : ''}
+            </div>
+            <div style="font-size:11.5px; color:var(--text-secondary);">
+              <strong style="color:var(--text-primary);">Soup:</strong> ${item.soup}
+            </div>
+            <div class="canteen-menu-row">
+              <span style="font-family:'JetBrains Mono',monospace; font-size:9.5px; font-weight:700; color:var(--text-secondary);">MENU A</span>
+              <span style="font-size:12px; font-weight:600; line-height:1.3;">${item.menuA}</span>
+            </div>
+            <div class="canteen-menu-row">
+              <span style="font-family:'JetBrains Mono',monospace; font-size:9.5px; font-weight:800; color:var(--acid);">MENU B • VEGETARIAN</span>
+              <span style="font-size:12px; font-weight:600; line-height:1.3;">${item.menuB}</span>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `, false, 'Canteen Menu Sheet');
+  }
+
+  function handleNotificationAction(actionType) {
+    if (actionType === 'neptun-task') {
+      openPinnedTaskDetail('onb-1');
+    } else if (actionType === 'safety-quiz') {
+      openPinnedTaskDetail('onb-2');
+    } else if (actionType === 'digital-id') {
+      closeModal();
+      switchTab('screen-id', document.querySelector('.nav-item[data-target="screen-id"]'));
+      showToast('Opened Digital University ID');
+    }
   }
 
   function openNotificationsModal() {
     openModal(`
-      <div style="font-size:18px; font-weight:800;">Notifications</div>
-      <div class="wire-box" style="font-size:12px;">
-        <strong>Neptun Course Registration</strong><br>
-        <span style="color:var(--text-secondary);">Opens tomorrow at 10:00 AM.</span>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div style="font-family:'Space Grotesk',sans-serif; font-size:19px; font-weight:800;">Notifications</div>
+        <button class="round-close-btn" onclick="closeModal()" style="background:rgba(255,255,255,0.12); color:#fff;" aria-label="Close">✕</button>
       </div>
-      <div class="wire-box" style="font-size:12px;">
-        <strong>Digital ID Active</strong><br>
-        <span style="color:var(--text-secondary);">Your campus access card is ready for turnstile entry.</span>
+      <div class="glass-box notif-action-card" onclick="handleNotificationAction('neptun-task')">
+        <div style="font-size:12px; line-height:1.45;">
+          <strong style="color:var(--acid);">Neptun Course Registration</strong><br>
+          <span style="color:var(--text-secondary);">Opens tomorrow at 10:00 AM. Tap to open registration task.</span>
+        </div>
+        <span class="notif-chevron">›</span>
       </div>
-      <button class="btn-primary" onclick="closeModal()">Done</button>
-    `, true, 'Notifications Sheet');
+      <div class="glass-box notif-action-card" onclick="handleNotificationAction('safety-quiz')">
+        <div style="font-size:12px; line-height:1.45;">
+          <strong style="color:var(--acid);">Campus Safety Quiz Due</strong><br>
+          <span style="color:var(--text-secondary);">Required before Tech Park access. Tap to complete task.</span>
+        </div>
+        <span class="notif-chevron">›</span>
+      </div>
+      <div class="glass-box notif-action-card" onclick="handleNotificationAction('digital-id')">
+        <div style="font-size:12px; line-height:1.45;">
+          <strong>Digital ID Active</strong><br>
+          <span style="color:var(--text-secondary);">Your campus access card is ready for turnstile entry. Tap to view ID.</span>
+        </div>
+        <span class="notif-chevron">›</span>
+      </div>
+    `, false, 'Notifications Sheet');
   }
 
   function triggerNfcScan() {
@@ -2641,25 +3417,119 @@
     }, 3000);
   }
 
+  // Interactive Settings State & Configured Sheets
+  let settingsState = {
+    neptunAlerts: true,
+    classReminders: true,
+    canteenDaily: false,
+    grantCalls: true,
+    language: 'English'
+  };
+
+  function updateSettingsSummaryBadges() {
+    const activeCount = [
+      settingsState.neptunAlerts,
+      settingsState.classReminders,
+      settingsState.canteenDaily,
+      settingsState.grantCalls
+    ].filter(Boolean).length;
+    const notifBadge = document.getElementById('notif-summary-badge');
+    const langBadge = document.getElementById('lang-summary-badge');
+    if (notifBadge) notifBadge.textContent = `${activeCount} active ›`;
+    if (langBadge) langBadge.textContent = `${settingsState.language} ›`;
+  }
+
+  function toggleSettingSwitch(key, el) {
+    settingsState[key] = !settingsState[key];
+    const sw = el.querySelector('.toggle-switch');
+    if (sw) sw.classList.toggle('on', settingsState[key]);
+    updateSettingsSummaryBadges();
+    showToast('Preference updated');
+  }
+
+  function selectAppLanguage(lang) {
+    settingsState.language = lang;
+    updateSettingsSummaryBadges();
+    openSettingSheet('Language');
+    showToast(`Language set to ${lang}`);
+  }
+
   function openSettingSheet(settingName) {
-    openModal(`
-      <div style="font-size:18px; font-weight:800;">${settingName}</div>
-      <div class="wire-box" style="font-size:12.5px; line-height:1.5;">
-        Configure <strong>${settingName}</strong> preferences for your MOME student account.
-      </div>
-      <button class="btn-primary" onclick="closeModal(); showToast('${settingName} saved');">Save</button>
-    `, true, `${settingName} Sheet`);
+    if (settingName === 'Notifications') {
+      openModal(`
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div style="font-family:'Space Grotesk',sans-serif; font-size:19px; font-weight:800;">Notifications</div>
+          <button class="round-close-btn" onclick="closeModal()" style="background:rgba(255,255,255,0.12); color:#fff;" aria-label="Close">✕</button>
+        </div>
+        <div class="toggle-row" onclick="toggleSettingSwitch('neptunAlerts', this)">
+          <div>
+            <div style="font-size:13px; font-weight:700;">Neptun Deadlines &amp; Registration</div>
+            <div style="font-size:11px; color:var(--text-secondary);">Push alerts 24h and 1h before deadlines</div>
+          </div>
+          <div class="toggle-switch ${settingsState.neptunAlerts ? 'on' : ''}"><div class="toggle-knob"></div></div>
+        </div>
+        <div class="toggle-row" onclick="toggleSettingSwitch('classReminders', this)">
+          <div>
+            <div style="font-size:13px; font-weight:700;">Studio &amp; Class Reminders</div>
+            <div style="font-size:11px; color:var(--text-secondary);">15-minute room &amp; studio notifications</div>
+          </div>
+          <div class="toggle-switch ${settingsState.classReminders ? 'on' : ''}"><div class="toggle-knob"></div></div>
+        </div>
+        <div class="toggle-row" onclick="toggleSettingSwitch('grantCalls', this)">
+          <div>
+            <div style="font-size:13px; font-weight:700;">Open Calls, Grants &amp; Kipak</div>
+            <div style="font-size:11px; color:var(--text-secondary);">Erasmus+, scholarships &amp; exhibition dates</div>
+          </div>
+          <div class="toggle-switch ${settingsState.grantCalls ? 'on' : ''}"><div class="toggle-knob"></div></div>
+        </div>
+        <div class="toggle-row" onclick="toggleSettingSwitch('canteenDaily', this)">
+          <div>
+            <div style="font-size:13px; font-weight:700;">Daily Canteen Lunch Menu</div>
+            <div style="font-size:11px; color:var(--text-secondary);">Notify at 11:15 AM on weekdays</div>
+          </div>
+          <div class="toggle-switch ${settingsState.canteenDaily ? 'on' : ''}"><div class="toggle-knob"></div></div>
+        </div>
+        <button class="btn-primary" onclick="closeModal(); showToast('Notification settings saved');">Done</button>
+      `, false, 'Notifications Sheet');
+    } else if (settingName === 'Language') {
+      openModal(`
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div style="font-family:'Space Grotesk',sans-serif; font-size:19px; font-weight:800;">Language</div>
+          <button class="round-close-btn" onclick="closeModal()" style="background:rgba(255,255,255,0.12); color:#fff;" aria-label="Close">✕</button>
+        </div>
+        <div class="toggle-row" onclick="selectAppLanguage('English')" style="border-color:${settingsState.language === 'English' ? 'var(--acid)' : 'rgba(255,255,255,0.12)'};">
+          <div>
+            <div style="font-size:13.5px; font-weight:700;">English</div>
+            <div style="font-size:11px; color:var(--text-secondary);">International &amp; Bilingual UI</div>
+          </div>
+          <span style="color:var(--acid); font-weight:900;">${settingsState.language === 'English' ? '✓' : ''}</span>
+        </div>
+        <div class="toggle-row" onclick="selectAppLanguage('Magyar')" style="border-color:${settingsState.language === 'Magyar' ? 'var(--acid)' : 'rgba(255,255,255,0.12)'};">
+          <div>
+            <div style="font-size:13.5px; font-weight:700;">Magyar (Hungarian)</div>
+            <div style="font-size:11px; color:var(--text-secondary);">Hivatalos egyetemi felület</div>
+          </div>
+          <span style="color:var(--acid); font-weight:900;">${settingsState.language === 'Magyar' ? '✓' : ''}</span>
+        </div>
+        <button class="btn-primary" onclick="closeModal()">Confirm Language</button>
+      `, false, 'Language Sheet');
+    }
   }
 
   function openAccountSheet() {
     openModal(`
-      <div style="font-size:18px; font-weight:800;">Account</div>
-      <div class="wire-box" style="font-size:12.5px; line-height:1.6;">
-        <strong>Alex Kovács</strong><br>
-        <span style="color:var(--text-secondary);">student.name@mome.hu • Neptun: M0M326</span>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div style="font-family:'Space Grotesk',sans-serif; font-size:19px; font-weight:800;">Account &amp; Sync</div>
+        <button class="round-close-btn" onclick="closeModal()" style="background:rgba(255,255,255,0.12); color:#fff;" aria-label="Close">✕</button>
       </div>
-      <button class="btn-secondary" style="color:#ff8a8a; border-color:#5a3333;" onclick="resetOnboarding()">Log out</button>
-    `, true, 'Account Sheet');
+      <div class="glass-box" style="font-size:12.5px; line-height:1.6;">
+        <strong>Alex Kovács</strong><br>
+        <span style="color:var(--text-secondary);">alex.kovacs@mome.hu • Neptun: M0M326</span><br>
+        <span style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--acid);">EduID &amp; Apple Wallet Synced</span>
+      </div>
+      <button class="btn-secondary" onclick="closeModal(); showToast('Neptun timetable re-synced');">Sync Neptun Schedule Now</button>
+      <button class="btn-secondary" style="color:#ff8a8a; border-color:rgba(255,100,100,0.35);" onclick="resetOnboarding()">Log out</button>
+    `, false, 'Account Sheet');
   }
 
   function showToast(msg) {
@@ -2672,8 +3542,10 @@
 
   // Init
   renderPinnedCard();
+  renderCalendarMonths();
   renderHomeFeed();
   renderBrowseEvents();
+  updateSettingsSummaryBadges();
 </script>
 </body>
 </html>
